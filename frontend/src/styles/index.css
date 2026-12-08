@@ -1,0 +1,147 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --accent-color: #f97316;
+  --accent-soft: rgba(249, 115, 22, 0.15);
+  --accent-border: rgba(249, 115, 22, 0.36);
+  --accent-glow: rgba(249, 115, 22, 0.18);
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Manrope', 'Inter', sans-serif;
+
+  /* Dark theme defaults (harmonized dynamically with chosen accent color) */
+  --bg-canvas: #080c14;
+  --bg-surface: #0f1624;
+  --bg-elevated: #161f33;
+  --bg-hover: #1c273f;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.24);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Semantic status tones (Dark) */
+  --tone-success: #34d399;
+  --tone-success-bg: rgba(16, 185, 129, 0.15);
+  --tone-success-border: rgba(16, 185, 129, 0.28);
+  --tone-warning: #fbbf24;
+  --tone-warning-bg: rgba(245, 158, 11, 0.15);
+  --tone-warning-border: rgba(245, 158, 11, 0.28);
+  --tone-danger: #f87171;
+  --tone-danger-bg: rgba(239, 68, 68, 0.15);
+  --tone-danger-border: rgba(239, 68, 68, 0.28);
+  --tone-info: #38bdf8;
+  --tone-info-bg: rgba(14, 165, 233, 0.15);
+  --tone-info-border: rgba(14, 165, 233, 0.28);
+  --tone-neutral: #cbd5e1;
+  --tone-neutral-bg: rgba(100, 116, 139, 0.16);
+  --tone-neutral-border: rgba(148, 163, 184, 0.24);
+}
+
+html.light {
+  --bg-canvas: #f4f6fa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8fafc;
+  --bg-hover: #f1f5f9;
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.2);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+
+  /* High-contrast semantic status tones for Light mode */
+  --tone-success: #047857;
+  --tone-success-bg: rgba(16, 185, 129, 0.14);
+  --tone-success-border: rgba(5, 150, 105, 0.3);
+  --tone-warning: #b45309;
+  --tone-warning-bg: rgba(245, 158, 11, 0.15);
+  --tone-warning-border: rgba(217, 119, 6, 0.32);
+  --tone-danger: #b91c1c;
+  --tone-danger-bg: rgba(239, 68, 68, 0.12);
+  --tone-danger-border: rgba(220, 38, 38, 0.28);
+  --tone-info: #0369a1;
+  --tone-info-bg: rgba(14, 165, 233, 0.13);
+  --tone-info-border: rgba(2, 132, 199, 0.28);
+  --tone-neutral: #334155;
+  --tone-neutral-bg: rgba(15, 23, 42, 0.07);
+  --tone-neutral-border: rgba(15, 23, 42, 0.16);
+}
+
+/* Ensure all status text shades remain high-contrast in Light mode */
+html.light .text-emerald-400 { color: #047857 !important; }
+html.light .text-amber-400 { color: #b45309 !important; }
+html.light .text-red-400 { color: #b91c1c !important; }
+html.light .text-sky-400 { color: #0369a1 !important; }
+html.light .text-slate-300 { color: #334155 !important; }
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(
+    ellipse 80% 50% at 50% -15%,
+    var(--accent-glow),
+    transparent 65%
+  );
+  background-attachment: fixed;
+  color: var(--text-primary);
+  overflow-x: hidden;
+  transition: background-color 0.28s ease, color 0.2s ease;
+}
+
+aside, header, nav, button, input, select, textarea {
+  transition: background-color 0.24s ease, border-color 0.24s ease, color 0.18s ease, box-shadow 0.2s ease, transform 0.18s ease;
+}
+
+select option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--accent-color);
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-color);
+}
+
+/* Print styling for invoices & receipts */
+@media print {
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
