@@ -89,9 +89,86 @@ export async function registerShopAndAdmin(data) {
     throw new AppError('An account with this email already exists', 409);
   }
 
+  const role = data.role === 'STAFF' ? 'STAFF' : 'ADMIN';
+  const passwordHash = await bcrypt.hash(data.password, 10);
+
+  if (role === 'STAFF') {
+    const code = (data.shopCode || '').trim().toLowerCase();
+    const targetShop = await Shop.findOne({
+      $or: [{ slug: code }, { email: code }],
+    });
+    if (!targetShop) {
+      throw new AppError(
+        'Workshop not found for that Shop Code / Email. Ask your Shop Admin for the Shop Code in Settings.',
+        404
+      );
+    }
+
+    const createdUser = await runInTransaction(async (session) => {
+      const [user] = await User.create(
+        [
+          {
+            shopId: targetShop._id,
+            name: data.name.trim(),
+            email,
+            passwordHash,
+            role: 'STAFF',
+            phone: data.phone || null,
+          },
+        ],
+        sessionOpts(session)
+      );
+
+      await Setting.create(
+        [
+          {
+            shopId: targetShop._id,
+            userId: user._id,
+            dashboardTitle: 'MotoDesk Pro',
+            shopName: targetShop.name,
+            widgetVisibility: {
+              kpis: true,
+              salesOverview: true,
+              monthlyRevenue: true,
+              topProducts: true,
+              recentTransactions: true,
+              recentCustomers: true,
+              recentServices: true,
+              pendingPayments: true,
+            },
+            widgetOrder: [
+              'kpis',
+              'salesOverview',
+              'monthlyRevenue',
+              'topProducts',
+              'recentTransactions',
+              'recentServices',
+              'pendingPayments',
+              'recentCustomers',
+            ],
+          },
+        ],
+        sessionOpts(session)
+      );
+
+      return user;
+    });
+
+    const accessToken = signAccessToken(createdUser);
+    const refreshToken = signRefreshToken(createdUser);
+    const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
+
+    await User.findByIdAndUpdate(createdUser._id, {
+      refreshTokenHash,
+      lastLoginAt: new Date(),
+    });
+
+    const payload = await buildAuthPayload(createdUser._id);
+    return { ...payload, accessToken, refreshToken };
+  }
+
   const baseSlug = slugify(data.shopName) || 'motodesk-shop';
   const slug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
-  const passwordHash = await bcrypt.hash(data.password, 10);
 
   const created = await runInTransaction(async (session) => {
     const [shop] = await Shop.create(

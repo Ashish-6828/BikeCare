@@ -544,8 +544,13 @@ export default function Settings() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <UserPlus className="h-4 w-4 text-[var(--accent-color)]" />
-                Workshop Staff & Mechanics ({staffList.length})
+                Workshop Team & Roles ({staffList.length})
               </CardTitle>
+              {shop?.slug && (
+                <Badge tone="accent" className="font-mono">
+                  Shop Code: {shop.slug}
+                </Badge>
+              )}
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-1.5 max-h-36 overflow-y-auto">
@@ -562,10 +567,13 @@ export default function Settings() {
                   </div>
                 ))}
               </div>
-              <form onSubmit={handleAddStaff} className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border-subtle)]">
+              <form
+                onSubmit={handleAddStaff}
+                className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[var(--border-subtle)]"
+              >
                 <Input
                   required
-                  placeholder="Staff Name"
+                  placeholder="Member Name"
                   value={staffForm.name}
                   onChange={(e) => setStaffForm({ ...staffForm, name: e.target.value })}
                 />
@@ -579,12 +587,20 @@ export default function Settings() {
                 <Input
                   required
                   type="password"
-                  placeholder="Temp Password"
+                  placeholder="Temp Password (min 6 chars)"
                   value={staffForm.password}
                   onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })}
                 />
-                <Button type="submit" size="sm">
-                  Add Staff Member
+                <Select
+                  value={staffForm.role}
+                  onChange={(e) => setStaffForm({ ...staffForm, role: e.target.value })}
+                >
+                  <option value="STAFF">Role: Staff / Mechanic</option>
+                  <option value="ADMIN">Role: Admin (Full Access)</option>
+                </Select>
+                <Button type="submit" size="sm" className="sm:col-span-2">
+                  <UserPlus className="h-3.5 w-3.5" />
+                  Add {staffForm.role === 'ADMIN' ? 'New Admin' : 'Staff Member'}
                 </Button>
               </form>
             </CardContent>

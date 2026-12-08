@@ -18,7 +18,7 @@ export function DashboardLayout() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="min-h-screen flex overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={handleToggleCollapse}
@@ -29,7 +29,7 @@ export function DashboardLayout() {
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar onOpenMobileMenu={() => setMobileOpen(true)} />
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-8 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 px-3 sm:px-6 lg:px-8 py-5 sm:py-6 pb-24 lg:pb-8 max-w-[1600px] w-full mx-auto min-w-0">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}

@@ -40,10 +40,14 @@ export function Topbar({ onOpenMobileMenu }) {
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="lg:hidden rounded-lg p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+          className="lg:hidden rounded-lg p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] shrink-0"
         >
           <Menu className="h-5 w-5" />
         </button>
+
+        <span className="sm:hidden text-sm font-bold truncate max-w-[150px] text-[var(--text-primary)]">
+          {settings?.dashboardTitle || 'MotoDesk Pro'}
+        </span>
 
         <div className="hidden sm:flex items-center gap-2 text-xs text-[var(--text-secondary)]">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
@@ -109,8 +113,8 @@ export function Topbar({ onOpenMobileMenu }) {
 
           {notifOpen && (
             <>
-              <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl z-50 overflow-hidden">
+              <div className="fixed inset-0 z-40 bg-black/20 sm:bg-transparent" onClick={() => setNotifOpen(false)} />
+              <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl z-50 overflow-hidden">
                 <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-subtle)]">
                   <span className="text-xs font-semibold text-[var(--text-primary)]">
                     Alerts & Notifications
@@ -148,7 +152,7 @@ export function Topbar({ onOpenMobileMenu }) {
                           !n.isRead ? 'bg-[var(--accent-soft)]' : ''
                         }`}
                       >
-                        <AlertTriangle className="h-4 w-4 text-orange-400 shrink-0 mt-0.5" />
+                        <AlertTriangle className="h-4 w-4 text-[var(--accent-color)] shrink-0 mt-0.5" />
                         <div className="min-w-0 flex-1">
                           <p className="text-xs font-medium text-[var(--text-primary)]">
                             {n.title}
