@@ -1,10 +1,9 @@
 import {
   Product,
   Invoice,
-  ServiceJob,
   Expense,
   Customer,
-  CustomerBike,
+  Supplier,
   Purchase,
   Payment,
 } from '../models/index.js';
@@ -20,54 +19,35 @@ export async function getDashboardData(shopId) {
   const [
     products,
     invoices6M,
-    services6M,
+    allCompletedInvoices,
     expenses6M,
     customers,
-    customerBikes,
+    suppliers,
     pendingPOs,
-    recentPayments,
-    todayServicesCount,
-    recentServices,
+    recentIncomingPayments,
   ] = await Promise.all([
     Product.find({ shopId, isActive: true }).populate('categoryId', 'name'),
     Invoice.find({ shopId, status: 'COMPLETED', invoiceDate: { $gte: startOf6Months } })
       .populate('customerId', 'name phone')
       .sort({ invoiceDate: -1 }),
-    ServiceJob.find({
-      shopId,
-      status: { $ne: 'CANCELLED' },
-      serviceDate: { $gte: startOf6Months },
-    })
-      .populate('customerId', 'name')
-      .populate('bikeId', 'brand model registrationNumber')
-      .sort({ serviceDate: -1 }),
+    Invoice.find({ shopId, status: 'COMPLETED' }).select('totalAmount paidAmount pendingAmount'),
     Expense.find({ shopId, expenseDate: { $gte: startOf6Months } }),
     Customer.find({ shopId, isActive: true }).sort({ createdAt: -1 }),
-    CustomerBike.find({ shopId }),
+    Supplier.find({ shopId, isActive: true }).sort({ outstandingBalance: -1 }),
     Purchase.find({ shopId, status: { $in: ['ORDERED', 'PARTIALLY_RECEIVED'] } })
-      .populate('supplierId', 'name')
-      .populate('items.productId', 'name sku'),
+      .populate('supplierId', 'name phone')
+      .populate('items.productId', 'name sku unit')
+      .sort({ expectedDeliveryDate: 1 }),
     Payment.find({ shopId, direction: 'INCOMING' })
       .populate('customerId', 'name')
       .populate('invoiceId', 'invoiceNumber')
-      .populate('serviceJobId', 'jobCardNumber')
       .sort({ paymentDate: -1 })
       .limit(8),
-    ServiceJob.countDocuments({
-      shopId,
-      serviceDate: { $gte: startOfToday },
-      status: { $ne: 'CANCELLED' },
-    }),
-    ServiceJob.find({ shopId })
-      .populate('customerId', 'name phone')
-      .populate('bikeId', 'brand model registrationNumber')
-      .populate('assignedMechanicId', 'name')
-      .sort({ createdAt: -1 })
-      .limit(6),
   ]);
 
   let totalAvailableInventory = 0;
   let totalInventoryValue = 0;
+  let totalInventoryRetailValue = 0;
   const lowStockAlerts = [];
   const outOfStockProducts = [];
 
@@ -75,6 +55,7 @@ export async function getDashboardData(shopId) {
     const qty = Math.max(0, p.availableQty);
     totalAvailableInventory += qty;
     totalInventoryValue += qty * Number(p.purchasePrice);
+    totalInventoryRetailValue += qty * Number(p.sellingPrice);
     if (p.availableQty <= 0) {
       outOfStockProducts.push({
         id: String(p._id),
@@ -97,17 +78,58 @@ export async function getDashboardData(shopId) {
     }
   }
 
+  // Incoming stock from companies (ordered / partially received POs)
   let incomingSupplierStockUnits = 0;
   let incomingSupplierStockValue = 0;
-  for (const po of pendingPOs) {
+  const incomingPurchaseOrders = pendingPOs.map((po) => {
+    let poPendingUnits = 0;
+    let poPendingValue = 0;
+    const pendingItems = [];
     for (const item of po.items || []) {
       const pending = Math.max(0, item.orderedQty - item.receivedQty);
-      incomingSupplierStockUnits += pending;
-      incomingSupplierStockValue += pending * Number(item.purchasePrice);
+      if (pending > 0) {
+        poPendingUnits += pending;
+        poPendingValue += pending * Number(item.purchasePrice);
+        pendingItems.push({
+          name: item.productId?.name || 'Oil / Product',
+          sku: item.productId?.sku || '',
+          unit: item.productId?.unit || 'units',
+          orderedQty: item.orderedQty,
+          receivedQty: item.receivedQty,
+          pendingQty: pending,
+        });
+      }
     }
-  }
+    incomingSupplierStockUnits += poPendingUnits;
+    incomingSupplierStockValue += poPendingValue;
+    return {
+      id: String(po._id),
+      poNumber: po.poNumber,
+      company: po.supplierId?.name || 'Company',
+      status: po.status,
+      expectedDeliveryDate: po.expectedDeliveryDate,
+      pendingUnits: poPendingUnits,
+      pendingValue: round2(poPendingValue),
+      totalAmount: Number(po.totalAmount),
+      paidAmount: Number(po.paidAmount),
+      pendingItems,
+    };
+  });
 
+  // Company totals (total purchased, paid to companies, pending payable to companies)
+  const companyTotalPurchased = round2(
+    suppliers.reduce((s, sup) => s + Number(sup.totalPurchased), 0)
+  );
+  const companyTotalPaid = round2(
+    suppliers.reduce((s, sup) => s + Number(sup.totalPaid), 0)
+  );
+  const companyPendingPayable = round2(
+    suppliers.reduce((s, sup) => s + Number(sup.outstandingBalance), 0)
+  );
+
+  // Supply & sales metrics
   let todaySales = 0;
+  let todaySupplyInvoices = 0;
   let monthlyRevenue = 0;
   let monthlyCogs = 0;
   let monthlyGst = 0;
@@ -115,29 +137,15 @@ export async function getDashboardData(shopId) {
   for (const inv of invoices6M) {
     const d = new Date(inv.invoiceDate);
     const total = Number(inv.totalAmount);
-    if (d >= startOfToday) todaySales += total;
+    if (d >= startOfToday) {
+      todaySales += total;
+      todaySupplyInvoices += 1;
+    }
     if (d >= startOfMonth) {
       monthlyRevenue += Number(inv.subtotal) - Number(inv.discountAmount);
       monthlyGst += Number(inv.gstAmount);
       for (const item of inv.items || []) {
         monthlyCogs += Number(item.purchasePrice) * item.quantity;
-      }
-    }
-  }
-
-  for (const srv of services6M) {
-    const d = new Date(srv.serviceDate);
-    const total = Number(srv.totalBill);
-    if (d >= startOfToday) todaySales += total;
-    if (d >= startOfMonth) {
-      monthlyRevenue +=
-        Number(srv.partsTotal) +
-        Number(srv.labourCharges) +
-        Number(srv.additionalCharges) -
-        Number(srv.discountAmount);
-      monthlyGst += Number(srv.gstAmount);
-      for (const part of srv.parts || []) {
-        monthlyCogs += Number(part.purchasePrice) * part.quantity;
       }
     }
   }
@@ -149,12 +157,17 @@ export async function getDashboardData(shopId) {
   const grossProfit = monthlyRevenue - monthlyCogs;
   const totalProfit = grossProfit - totalExpenses;
 
-  const pendingCustomerPayments = customers.reduce(
-    (sum, c) => sum + Number(c.outstandingBalance),
-    0
+  const totalSuppliedAllTime = round2(
+    allCompletedInvoices.reduce((s, i) => s + Number(i.totalAmount), 0)
+  );
+  const totalCollectedFromBuyers = round2(
+    customers.reduce((s, c) => s + Number(c.totalPaid), 0)
+  );
+  const pendingCustomerPayments = round2(
+    customers.reduce((s, c) => s + Number(c.outstandingBalance), 0)
   );
 
-  // 14-day chart
+  // 14-day supply & profit chart
   const dailyMap = {};
   for (let i = 13; i >= 0; i--) {
     const dt = new Date(startOfToday.getTime() - i * 24 * 60 * 60 * 1000);
@@ -177,26 +190,6 @@ export async function getDashboardData(shopId) {
           0
         );
         dailyMap[key].sales = round2(dailyMap[key].sales + Number(inv.totalAmount));
-        dailyMap[key].profit = round2(dailyMap[key].profit + (netRev - cogs));
-      }
-    }
-  }
-
-  for (const srv of services6M) {
-    const d = new Date(srv.serviceDate);
-    if (d >= startOf14Days) {
-      const key = d.toISOString().slice(0, 10);
-      if (dailyMap[key]) {
-        const netRev =
-          Number(srv.partsTotal) +
-          Number(srv.labourCharges) +
-          Number(srv.additionalCharges) -
-          Number(srv.discountAmount);
-        const cogs = (srv.parts || []).reduce(
-          (s, pt) => s + Number(pt.purchasePrice) * pt.quantity,
-          0
-        );
-        dailyMap[key].sales = round2(dailyMap[key].sales + Number(srv.totalBill));
         dailyMap[key].profit = round2(dailyMap[key].profit + (netRev - cogs));
       }
     }
@@ -230,24 +223,6 @@ export async function getDashboardData(shopId) {
     }
   }
 
-  for (const srv of services6M) {
-    const d = new Date(srv.serviceDate);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    if (monthMap[key]) {
-      const netRev =
-        Number(srv.partsTotal) +
-        Number(srv.labourCharges) +
-        Number(srv.additionalCharges) -
-        Number(srv.discountAmount);
-      const cogs = (srv.parts || []).reduce(
-        (s, pt) => s + Number(pt.purchasePrice) * pt.quantity,
-        0
-      );
-      monthMap[key].revenue = round2(monthMap[key].revenue + netRev);
-      monthMap[key]._cogs += cogs;
-    }
-  }
-
   for (const exp of expenses6M) {
     const d = new Date(exp.expenseDate);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -263,7 +238,7 @@ export async function getDashboardData(shopId) {
     profit: round2(m.revenue - m._cogs - m.expenses),
   }));
 
-  // Top selling products
+  // Top-selling oils & products
   const prodSalesMap = {};
   for (const inv of invoices6M) {
     for (const item of inv.items || []) {
@@ -283,104 +258,78 @@ export async function getDashboardData(shopId) {
       );
     }
   }
-  for (const srv of services6M) {
-    for (const pt of srv.parts || []) {
-      const pid = String(pt.productId);
-      if (!prodSalesMap[pid]) {
-        prodSalesMap[pid] = {
-          productId: pid,
-          name: pt.partName,
-          sku: '',
-          unitsSold: 0,
-          revenue: 0,
-        };
-      }
-      prodSalesMap[pid].unitsSold += pt.quantity;
-      prodSalesMap[pid].revenue = round2(
-        prodSalesMap[pid].revenue + Number(pt.totalPrice)
-      );
-    }
-  }
 
   const topSellingProducts = Object.values(prodSalesMap)
     .sort((a, b) => b.unitsSold - a.unitsSold)
     .slice(0, 6);
 
-  const bikesByCust = new Map();
-  for (const b of customerBikes) {
-    const cid = String(b.customerId);
-    if (!bikesByCust.has(cid)) bikesByCust.set(cid, []);
-    bikesByCust.get(cid).push(b.toJSON());
-  }
-
-  const formattedCustomers = customers.map((c) => ({
-    ...c.toJSON(),
-    bikes: bikesByCust.get(String(c._id)) || [],
-  }));
-
-  const pendingPaymentsOverview = formattedCustomers
+  const pendingPaymentsOverview = customers
     .filter((c) => Number(c.outstandingBalance) > 0)
     .sort((a, b) => Number(b.outstandingBalance) - Number(a.outstandingBalance))
     .slice(0, 6)
     .map((c) => ({
-      id: c.id,
+      id: String(c._id),
       name: c.name,
       phone: c.phone,
-      bike: c.bikes[0] ? `${c.bikes[0].brand} ${c.bikes[0].model}` : '—',
-      outstandingBalance: Number(c.outstandingBalance),
+      address: c.address || '—',
       totalPurchases: Number(c.totalPurchases),
+      totalPaid: Number(c.totalPaid),
+      outstandingBalance: Number(c.outstandingBalance),
     }));
 
-  const recentTransactions = recentPayments.map((tx) => {
+  const recentTransactions = recentIncomingPayments.map((tx) => {
     const obj = tx.toJSON();
     return {
       ...obj,
       customer: obj.customerId && typeof obj.customerId === 'object' ? obj.customerId : null,
       invoice: obj.invoiceId && typeof obj.invoiceId === 'object' ? obj.invoiceId : null,
-      serviceJob: obj.serviceJobId && typeof obj.serviceJobId === 'object' ? obj.serviceJobId : null,
     };
   });
 
-  const recentServiceOrders = recentServices.map((job) => {
-    const obj = job.toJSON();
-    return {
-      ...obj,
-      customer: obj.customerId && typeof obj.customerId === 'object' ? obj.customerId : null,
-      bike: obj.bikeId && typeof obj.bikeId === 'object' ? obj.bikeId : null,
-      assignedMechanic:
-        obj.assignedMechanicId && typeof obj.assignedMechanicId === 'object'
-          ? obj.assignedMechanicId
-          : null,
-    };
-  });
+  const companyPayablesOverview = suppliers.map((s) => ({
+    id: String(s._id),
+    name: s.name,
+    phone: s.phone,
+    totalPurchased: Number(s.totalPurchased),
+    totalPaid: Number(s.totalPaid),
+    outstandingBalance: Number(s.outstandingBalance),
+  }));
 
   return {
     kpis: {
       totalAvailableInventory,
       totalInventoryValue: round2(totalInventoryValue),
+      totalInventoryRetailValue: round2(totalInventoryRetailValue),
       todaySales: round2(todaySales),
+      todaySupplyInvoices,
       monthlyRevenue: round2(monthlyRevenue + monthlyGst),
       monthlyNetRevenue: round2(monthlyRevenue),
       totalProfit: round2(totalProfit),
       grossProfit: round2(grossProfit),
       totalExpenses: round2(totalExpenses),
-      pendingCustomerPayments: round2(pendingCustomerPayments),
+      totalSuppliedAllTime,
+      totalCollectedFromBuyers,
+      pendingCustomerPayments,
       incomingSupplierStockUnits,
       incomingSupplierStockValue: round2(incomingSupplierStockValue),
+      openPurchaseOrdersCount: incomingPurchaseOrders.length,
+      companyTotalPurchased,
+      companyTotalPaid,
+      companyPendingPayable,
       totalRegisteredCustomers: customers.length,
-      todayBikeServices: todayServicesCount,
       lowStockCount: lowStockAlerts.length,
       outOfStockCount: outOfStockProducts.length,
     },
     lowStockAlerts,
     outOfStockProducts,
+    incomingPurchaseOrders,
+    companyPayablesOverview,
     salesOverviewChart: Object.values(dailyMap),
     monthlyRevenueChart,
     topSellingProducts,
     recentTransactions,
     recentInvoices: invoices6M.slice(0, 6).map((i) => i.toJSON()),
-    recentCustomers: formattedCustomers.slice(0, 6),
-    recentServiceOrders,
+    recentCustomers: customers.slice(0, 6).map((c) => c.toJSON()),
     pendingPaymentsOverview,
   };
 }

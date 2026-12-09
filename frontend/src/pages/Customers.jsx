@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Search, Users, Bike, FileText, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Search, Users, FileText, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { businessService } from '../services/business.service';
 import { getApiErrorMessage } from '../services/api';
@@ -7,7 +7,7 @@ import { formatINR, formatDate } from '../utils/formatters';
 import { PageHeader, EmptyState, LoadingSkeleton } from '../components/common/PageHelpers';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { Input, Select, Label } from '../components/ui/Input';
+import { Input, Select, Label, Textarea } from '../components/ui/Input';
 import { Badge } from '../components/ui/Badge';
 import { Modal, Drawer } from '../components/ui/Dialog';
 import { TableWrapper, Th, Td } from '../components/ui/Table';
@@ -25,20 +25,10 @@ export default function Customers() {
     phone: '',
     email: '',
     address: '',
-    bikeBrand: 'Hero',
-    bikeModel: 'Splendor Plus',
-    registrationNumber: '',
+    notes: '',
   });
 
   const [profile, setProfile] = useState(null);
-  const [addBikeOpen, setAddBikeOpen] = useState(false);
-  const [bikeForm, setBikeForm] = useState({
-    brand: 'Hero',
-    model: '',
-    registrationNumber: '',
-    year: '',
-    color: '',
-  });
   const [submitting, setSubmitting] = useState(false);
 
   const loadCustomers = async () => {
@@ -71,51 +61,13 @@ export default function Customers() {
     setSubmitting(true);
     try {
       if (editing) {
-        await businessService.updateCustomer(editing.id, {
-          name: form.name,
-          phone: form.phone,
-          email: form.email,
-          address: form.address,
-        });
-        toast.success('Customer updated');
+        await businessService.updateCustomer(editing.id, form);
+        toast.success('Buyer / Retailer updated');
       } else {
-        await businessService.createCustomer({
-          name: form.name,
-          phone: form.phone,
-          email: form.email,
-          address: form.address,
-          bike: form.registrationNumber
-            ? {
-                brand: form.bikeBrand,
-                model: form.bikeModel,
-                registrationNumber: form.registrationNumber,
-              }
-            : undefined,
-        });
-        toast.success('Customer added');
+        await businessService.createCustomer(form);
+        toast.success('Buyer / Retailer added');
       }
       setModalOpen(false);
-      loadCustomers();
-    } catch (err) {
-      toast.error(getApiErrorMessage(err));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleAddBike = async (e) => {
-    e.preventDefault();
-    if (!profile) return;
-    setSubmitting(true);
-    try {
-      await businessService.addBike(profile.id, {
-        ...bikeForm,
-        year: bikeForm.year ? Number(bikeForm.year) : null,
-      });
-      toast.success('Bike registered to customer');
-      setAddBikeOpen(false);
-      setBikeForm({ brand: 'Hero', model: '', registrationNumber: '', year: '', color: '' });
-      openProfile(profile.id);
       loadCustomers();
     } catch (err) {
       toast.error(getApiErrorMessage(err));
@@ -127,27 +79,19 @@ export default function Customers() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Customers & Vehicles"
-        description="Manage bike owners, vehicle registrations, customer ledgers & service history"
+        title="Retailers & Wholesale Buyers"
+        description="Track shops & dealers you supply oil to, payments received & pending balances"
         actions={
           <Button
             size="sm"
             onClick={() => {
               setEditing(null);
-              setForm({
-                name: '',
-                phone: '',
-                email: '',
-                address: '',
-                bikeBrand: 'Hero',
-                bikeModel: 'Splendor Plus',
-                registrationNumber: '',
-              });
+              setForm({ name: '', phone: '', email: '', address: '', notes: '' });
               setModalOpen(true);
             }}
           >
             <Plus className="h-4 w-4" />
-            Add Customer
+            Add Buyer / Retailer
           </Button>
         }
       />
@@ -160,7 +104,7 @@ export default function Customers() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && loadCustomers()}
-              placeholder="Search by customer name, phone, or bike registration (e.g. MH-12)..."
+              placeholder="Search by buyer / shop name or phone..."
               className="pl-9"
             />
           </div>
@@ -172,8 +116,8 @@ export default function Customers() {
             onChange={(e) => setBalanceFilter(e.target.value)}
             className="w-44"
           >
-            <option value="all">All Customers</option>
-            <option value="pending">Pending Dues</option>
+            <option value="all">All Buyers</option>
+            <option value="pending">Pending Dues (Baaki)</option>
             <option value="clear">Settled Balance</option>
           </Select>
         </div>
@@ -185,18 +129,18 @@ export default function Customers() {
         ) : customers.length === 0 ? (
           <EmptyState
             icon={Users}
-            title="No customers found"
-            description="Register customers and their bikes to track service jobs and credit balances."
+            title="No buyers / retailers found"
+            description="Add dealers, mechanics, or retail shops you supply engine oil to."
           />
         ) : (
           <TableWrapper>
             <thead>
               <tr>
-                <Th>Customer</Th>
-                <Th>Registered Bikes</Th>
-                <Th className="text-right">Total Billed</Th>
-                <Th className="text-right">Total Paid</Th>
-                <Th className="text-right">Outstanding</Th>
+                <Th>Buyer / Shop Name</Th>
+                <Th>Location / Address</Th>
+                <Th className="text-right">Total Supplied</Th>
+                <Th className="text-right">Payment Received</Th>
+                <Th className="text-right">Pending (Baaki)</Th>
                 <Th className="text-right">Actions</Th>
               </tr>
             </thead>
@@ -213,22 +157,8 @@ export default function Customers() {
                       <p className="text-xs text-[var(--text-muted)]">{c.phone}</p>
                     </button>
                   </Td>
-                  <Td>
-                    {c.bikes?.length ? (
-                      <div className="space-y-1">
-                        {c.bikes.map((b) => (
-                          <div key={b.id} className="flex items-center gap-1.5 text-xs">
-                            <Bike className="h-3.5 w-3.5 text-[var(--accent-color)]" />
-                            <span>
-                              {b.brand} {b.model}
-                            </span>
-                            <Badge tone="neutral">{b.registrationNumber}</Badge>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <span className="text-xs text-[var(--text-muted)]">No bike added</span>
-                    )}
+                  <Td className="text-xs text-[var(--text-secondary)]">
+                    {c.address || '—'}
                   </Td>
                   <Td className="text-right tabular-nums text-xs">
                     {formatINR(c.totalPurchases)}
@@ -247,7 +177,7 @@ export default function Customers() {
                     <div className="flex justify-end gap-1">
                       <Button size="sm" variant="secondary" onClick={() => openProfile(c.id)}>
                         <FileText className="h-3.5 w-3.5" />
-                        Profile
+                        Ledger
                       </Button>
                       <Button
                         size="icon"
@@ -259,9 +189,7 @@ export default function Customers() {
                             phone: c.phone,
                             email: c.email || '',
                             address: c.address || '',
-                            bikeBrand: '',
-                            bikeModel: '',
-                            registrationNumber: '',
+                            notes: c.notes || '',
                           });
                           setModalOpen(true);
                         }}
@@ -272,10 +200,10 @@ export default function Customers() {
                         size="icon"
                         variant="ghost"
                         onClick={async () => {
-                          if (!window.confirm(`Archive customer "${c.name}"?`)) return;
+                          if (!window.confirm(`Archive buyer "${c.name}"?`)) return;
                           try {
                             await businessService.deleteCustomer(c.id);
-                            toast.success('Customer archived');
+                            toast.success('Buyer archived');
                             loadCustomers();
                           } catch (err) {
                             toast.error(getApiErrorMessage(err));
@@ -293,18 +221,19 @@ export default function Customers() {
         )}
       </Card>
 
-      {/* Add/Edit Customer Modal */}
+      {/* Add/Edit Buyer Modal */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? 'Edit Customer' : 'Add New Customer & Bike'}
+        title={editing ? 'Edit Buyer / Retailer' : 'Add Buyer / Retailer'}
       >
         <form onSubmit={handleSave} className="space-y-3.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <Label>Customer Name *</Label>
+              <Label>Buyer / Shop Name *</Label>
               <Input
                 required
+                placeholder="e.g. Balaji Auto Spares"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
@@ -313,6 +242,7 @@ export default function Customers() {
               <Label>Phone Number *</Label>
               <Input
                 required
+                placeholder="+91 98..."
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
               />
@@ -326,64 +256,39 @@ export default function Customers() {
               />
             </div>
             <div>
-              <Label>Address</Label>
+              <Label>City / Market Address</Label>
               <Input
+                placeholder="e.g. Nana Peth, Pune"
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
               />
             </div>
           </div>
-
-          {!editing && (
-            <div className="pt-3 border-t border-[var(--border-subtle)] space-y-3">
-              <p className="text-xs font-semibold text-[var(--text-secondary)]">
-                Primary Bike Details (Optional)
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <Label>Bike Brand</Label>
-                  <Input
-                    value={form.bikeBrand}
-                    onChange={(e) => setForm({ ...form, bikeBrand: e.target.value })}
-                    placeholder="Hero / Honda"
-                  />
-                </div>
-                <div>
-                  <Label>Bike Model</Label>
-                  <Input
-                    value={form.bikeModel}
-                    onChange={(e) => setForm({ ...form, bikeModel: e.target.value })}
-                    placeholder="Splendor Plus"
-                  />
-                </div>
-                <div>
-                  <Label>Reg. Number</Label>
-                  <Input
-                    value={form.registrationNumber}
-                    onChange={(e) => setForm({ ...form, registrationNumber: e.target.value })}
-                    placeholder="MH-12-AB-1234"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
+          <div>
+            <Label>Notes / Credit Terms</Label>
+            <Textarea
+              placeholder="Optional credit limit or route notes..."
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+            />
+          </div>
 
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>
               Cancel
             </Button>
             <Button type="submit" disabled={submitting}>
-              {submitting ? 'Saving...' : 'Save Customer'}
+              {submitting ? 'Saving...' : 'Save Buyer'}
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* Customer Profile Drawer */}
+      {/* Buyer Profile & Ledger Drawer */}
       <Drawer
         open={Boolean(profile)}
         onClose={() => setProfile(null)}
-        title={profile?.name || 'Customer Profile'}
+        title={profile?.name || 'Buyer Ledger'}
         subtitle={profile ? `${profile.phone} • ${profile.address || 'No address'}` : ''}
         width="max-w-2xl"
       >
@@ -391,17 +296,17 @@ export default function Customers() {
           <div className="space-y-6">
             <div className="grid grid-cols-3 gap-3">
               <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
-                <p className="text-[11px] text-[var(--text-muted)]">Total Purchases</p>
+                <p className="text-[11px] text-[var(--text-muted)]">Total Supplied</p>
                 <p className="text-sm font-bold tabular-nums">{formatINR(profile.totalPurchases)}</p>
               </div>
               <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
-                <p className="text-[11px] text-[var(--text-muted)]">Total Paid</p>
+                <p className="text-[11px] text-[var(--text-muted)]">Payment Received</p>
                 <p className="text-sm font-bold tabular-nums text-emerald-400">
                   {formatINR(profile.totalPaid)}
                 </p>
               </div>
               <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
-                <p className="text-[11px] text-[var(--text-muted)]">Pending Balance</p>
+                <p className="text-[11px] text-[var(--text-muted)]">Pending (Baaki)</p>
                 <p className="text-sm font-bold tabular-nums text-amber-400">
                   {formatINR(profile.outstandingBalance)}
                 </p>
@@ -409,130 +314,45 @@ export default function Customers() {
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                  Vehicles ({profile.bikes?.length || 0})
-                </h4>
-                <Button size="sm" variant="secondary" onClick={() => setAddBikeOpen(true)}>
-                  <Plus className="h-3.5 w-3.5" />
-                  Add Bike
-                </Button>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {profile.bikes?.map((b) => (
-                  <div
-                    key={b.id}
-                    className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]"
-                  >
-                    <p className="text-xs font-semibold">
-                      {b.brand} {b.model}
-                    </p>
-                    <p className="text-xs text-[var(--accent-color)] font-mono mt-0.5">
-                      {b.registrationNumber}
-                    </p>
-                    {b.year && (
-                      <p className="text-[10px] text-[var(--text-muted)] mt-0.5">
-                        Year {b.year} {b.color ? `• ${b.color}` : ''}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
-                Customer Ledger & Payment History
+                Supply & Payment Ledger
               </h4>
               <div className="space-y-2">
-                {profile.ledger?.length === 0 ? (
+                {profile.ledger?.filter((r) => r.type !== 'SERVICE').length === 0 ? (
                   <p className="text-xs text-[var(--text-muted)]">No transactions yet.</p>
                 ) : (
-                  profile.ledger.map((row) => (
-                    <div
-                      key={row.id}
-                      className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-between gap-3"
-                    >
-                      <div>
-                        <p className="text-xs font-semibold">
-                          {row.type} • {row.reference}
-                        </p>
-                        <p className="text-[11px] text-[var(--text-muted)]">
-                          {formatDate(row.date)} — {row.notes}
-                        </p>
-                      </div>
-                      <span
-                        className={`text-xs font-bold tabular-nums ${
-                          row.type === 'PAYMENT' ? 'text-emerald-400' : 'text-[var(--text-primary)]'
-                        }`}
+                  profile.ledger
+                    .filter((r) => r.type !== 'SERVICE')
+                    .map((row) => (
+                      <div
+                        key={row.id}
+                        className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-between gap-3"
                       >
-                        {row.type === 'PAYMENT'
-                          ? `-${formatINR(row.credit)}`
-                          : `+${formatINR(row.debit)}`}
-                      </span>
-                    </div>
-                  ))
+                        <div>
+                          <p className="text-xs font-semibold">
+                            {row.type === 'INVOICE' ? 'OIL SUPPLY' : row.type} • {row.reference}
+                          </p>
+                          <p className="text-[11px] text-[var(--text-muted)]">
+                            {formatDate(row.date)} — {row.notes}
+                          </p>
+                        </div>
+                        <span
+                          className={`text-xs font-bold tabular-nums ${
+                            row.type === 'PAYMENT' ? 'text-emerald-400' : 'text-[var(--text-primary)]'
+                          }`}
+                        >
+                          {row.type === 'PAYMENT'
+                            ? `-${formatINR(row.credit)}`
+                            : `+${formatINR(row.debit)}`}
+                        </span>
+                      </div>
+                    ))
                 )}
               </div>
             </div>
           </div>
         )}
       </Drawer>
-
-      {/* Add Bike Modal */}
-      <Modal
-        open={addBikeOpen}
-        onClose={() => setAddBikeOpen(false)}
-        title="Register Additional Bike"
-      >
-        <form onSubmit={handleAddBike} className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label>Brand *</Label>
-              <Input
-                required
-                value={bikeForm.brand}
-                onChange={(e) => setBikeForm({ ...bikeForm, brand: e.target.value })}
-              />
-            </div>
-            <div>
-              <Label>Model *</Label>
-              <Input
-                required
-                value={bikeForm.model}
-                onChange={(e) => setBikeForm({ ...bikeForm, model: e.target.value })}
-              />
-            </div>
-            <div>
-              <Label>Registration No. *</Label>
-              <Input
-                required
-                placeholder="MH-12-XX-0000"
-                value={bikeForm.registrationNumber}
-                onChange={(e) =>
-                  setBikeForm({ ...bikeForm, registrationNumber: e.target.value })
-                }
-              />
-            </div>
-            <div>
-              <Label>Year</Label>
-              <Input
-                type="number"
-                value={bikeForm.year}
-                onChange={(e) => setBikeForm({ ...bikeForm, year: e.target.value })}
-              />
-            </div>
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="secondary" onClick={() => setAddBikeOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={submitting}>
-              Save Bike
-            </Button>
-          </div>
-        </form>
-      </Modal>
     </div>
   );
 }

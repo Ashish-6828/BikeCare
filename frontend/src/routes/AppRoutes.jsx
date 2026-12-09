@@ -13,7 +13,6 @@ import Purchases from '../pages/Purchases';
 import Suppliers from '../pages/Suppliers';
 import Customers from '../pages/Customers';
 import Payments from '../pages/Payments';
-import Services from '../pages/Services';
 import Reports from '../pages/Reports';
 import AIAssistant from '../pages/AIAssistant';
 import Settings from '../pages/Settings';
@@ -67,7 +66,6 @@ export function AppRoutes() {
         <Route path="/suppliers" element={<Suppliers />} />
         <Route path="/customers" element={<Customers />} />
         <Route path="/payments" element={<Payments />} />
-        <Route path="/services" element={<Services />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/ai-assistant" element={<AIAssistant />} />
         <Route path="/settings" element={<Settings />} />

@@ -109,8 +109,8 @@ export default function Suppliers() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Suppliers & Distributors"
-        description="Manage Hero genuine parts distributors, oil agencies, purchase ledgers & payouts"
+        title="Oil Companies & Distributors"
+        description="Manage oil companies, view total purchased, how much you paid & remaining baaki"
         actions={
           <Button
             size="sm"
@@ -121,7 +121,7 @@ export default function Suppliers() {
             }}
           >
             <Plus className="h-4 w-4" />
-            Add Supplier
+            Add Oil Company
           </Button>
         }
       />
@@ -157,11 +157,11 @@ export default function Suppliers() {
           <TableWrapper>
             <thead>
               <tr>
-                <Th>Supplier</Th>
+                <Th>Oil Company</Th>
                 <Th>Contact</Th>
                 <Th className="text-right">Total Purchased</Th>
-                <Th className="text-right">Total Paid</Th>
-                <Th className="text-right">Outstanding Payable</Th>
+                <Th className="text-right">Paid to Company</Th>
+                <Th className="text-right">Baaki Payable</Th>
                 <Th className="text-right">Actions</Th>
               </tr>
             </thead>

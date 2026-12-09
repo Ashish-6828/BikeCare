@@ -149,8 +149,8 @@ export default function Inventory() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Inventory & Stock Control"
-        description="Track Hero engine oils, spare parts, stock valuation & movement history"
+        title="Oil Store Stock & Valuation"
+        description="Track exactly how much Hero / Castrol / Motul oil is stored in your godown & shop"
         actions={
           <>
             <Button size="sm" variant="secondary" onClick={() => openHistory()}>

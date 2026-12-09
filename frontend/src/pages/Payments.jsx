@@ -23,7 +23,6 @@ export default function Payments() {
   const [collectTarget, setCollectTarget] = useState(null);
   const [payForm, setPayForm] = useState({
     invoiceId: '',
-    serviceJobId: '',
     amount: '',
     method: 'UPI',
     referenceNumber: '',
@@ -66,7 +65,6 @@ export default function Payments() {
     setCollectTarget(customer);
     setPayForm({
       invoiceId: doc?.type === 'invoice' ? doc.id : '',
-      serviceJobId: doc?.type === 'service' ? doc.id : '',
       amount: doc ? Number(doc.pendingAmount) : Number(customer.outstandingBalance),
       method: 'UPI',
       referenceNumber: '',
@@ -83,7 +81,6 @@ export default function Payments() {
       const res = await businessService.collectPayment({
         customerId: collectTarget.id,
         invoiceId: payForm.invoiceId || null,
-        serviceJobId: payForm.serviceJobId || null,
         amount: Number(payForm.amount),
         method: payForm.method,
         referenceNumber: payForm.referenceNumber || null,
@@ -91,7 +88,7 @@ export default function Payments() {
         notes: payForm.notes,
       });
       toast.success(
-        `Collected ${formatINR(payForm.amount)}. Remaining balance: ${formatINR(
+        `Collected ${formatINR(payForm.amount)}. Remaining baaki: ${formatINR(
           res.customer?.outstandingBalance || 0
         )}`
       );
@@ -132,17 +129,18 @@ export default function Payments() {
     }
   };
 
+  const totalCollected = (data?.payments || []).reduce((s, p) => s + Number(p.amount), 0);
   const totalExpenses = expenses.reduce((s, e) => s + Number(e.amount), 0);
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Pending Payments & Expenses"
-        description="Collect partial or full customer dues, print payment receipts & track workshop expenses"
+        title="Buyer Payments (Received vs Baaki)"
+        description="See who paid, who still owes for supplied oil, collect partial/full dues & track expenses"
         actions={
           <Button size="sm" variant="secondary" onClick={() => setExpenseOpen(true)}>
             <Plus className="h-4 w-4" />
-            Record Shop Expense
+            Record Godown / Shop Expense
           </Button>
         }
       />
@@ -150,21 +148,21 @@ export default function Payments() {
       {data && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <StatCard
-            label="Total Customer Receivables"
+            label="Total Buyer Payment Pending (Baaki)"
             value={formatINR(data.totalOutstanding)}
-            subvalue={`${data.pendingCustomersCount} customers with pending dues`}
+            subvalue={`${data.pendingCustomersCount} buyers have pending dues`}
             icon={Wallet}
             tone="warning"
           />
           <StatCard
-            label="Recent Receipts Recorded"
-            value={data.payments.length}
-            subvalue="Cash, UPI, Card & Bank Transfers"
+            label="Payments Received (Receipts)"
+            value={formatINR(totalCollected)}
+            subvalue={`${data.payments.length} receipts recorded`}
             icon={CheckCircle2}
             tone="success"
           />
           <StatCard
-            label="Recorded Operating Expenses"
+            label="Operating Expenses"
             value={formatINR(totalExpenses)}
             subvalue={`${expenses.length} expense entries`}
             icon={ReceiptText}
@@ -178,21 +176,21 @@ export default function Payments() {
           variant={tab === 'receivables' ? 'primary' : 'secondary'}
           onClick={() => setTab('receivables')}
         >
-          Customer Pending Dues ({data?.customersWithDues?.length || 0})
+          Buyers Pending Dues ({data?.customersWithDues?.length || 0})
         </Button>
         <Button
           size="sm"
           variant={tab === 'history' ? 'primary' : 'secondary'}
           onClick={() => setTab('history')}
         >
-          Payment Receipts ({data?.payments?.length || 0})
+          Payments Received ({data?.payments?.length || 0})
         </Button>
         <Button
           size="sm"
           variant={tab === 'expenses' ? 'primary' : 'secondary'}
           onClick={() => setTab('expenses')}
         >
-          Shop Expenses ({expenses.length})
+          Expenses ({expenses.length})
         </Button>
       </div>
 
@@ -201,13 +199,13 @@ export default function Payments() {
       ) : tab === 'receivables' ? (
         <Card>
           <CardHeader>
-            <CardTitle>Customer-wise Pending Balances</CardTitle>
+            <CardTitle>Buyer-wise Pending Balances</CardTitle>
           </CardHeader>
           {!data?.customersWithDues?.length ? (
             <EmptyState
               icon={CheckCircle2}
-              title="No pending customer balances"
-              description="All invoices and service bills have been settled."
+              title="No pending buyer balances"
+              description="All supply invoices have been paid in full."
             />
           ) : (
             <div className="divide-y divide-[var(--border-subtle)]">
@@ -217,12 +215,13 @@ export default function Payments() {
                     <div>
                       <p className="font-semibold text-[var(--text-primary)]">{c.name}</p>
                       <p className="text-xs text-[var(--text-muted)]">
-                        {c.phone} • Total Purchases: {formatINR(c.totalPurchases)}
+                        {c.phone} • Total Supplied: {formatINR(c.totalPurchases)} • Paid:{' '}
+                        <span className="text-emerald-400">{formatINR(c.totalPaid)}</span>
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-right">
-                        <p className="text-[11px] text-[var(--text-muted)]">Total Due</p>
+                        <p className="text-[11px] text-[var(--text-muted)]">Pending Baaki</p>
                         <p className="text-base font-bold text-amber-400 tabular-nums">
                           {formatINR(c.outstandingBalance)}
                         </p>
@@ -233,7 +232,6 @@ export default function Payments() {
                     </div>
                   </div>
 
-                  {/* Pending Invoices & Service Jobs */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {c.invoices?.map((inv) => (
                       <div
@@ -259,37 +257,7 @@ export default function Payments() {
                             })
                           }
                         >
-                          Pay {formatINR(inv.pendingAmount)}
-                        </Button>
-                      </div>
-                    ))}
-                    {c.serviceJobs?.map((job) => (
-                      <div
-                        key={job.id}
-                        className="p-2.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-between gap-2 text-xs"
-                      >
-                        <div>
-                          <p className="font-mono font-semibold">
-                            {job.jobCardNumber} ({job.bike?.registrationNumber})
-                          </p>
-                          <p className="text-[11px] text-[var(--text-muted)]">
-                            {formatDate(job.serviceDate)} • Paid {formatINR(job.paidAmount)} /{' '}
-                            {formatINR(job.totalBill)}
-                          </p>
-                        </div>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={() =>
-                            openCollectModal(c, {
-                              type: 'service',
-                              id: job.id,
-                              ref: job.jobCardNumber,
-                              pendingAmount: job.pendingAmount,
-                            })
-                          }
-                        >
-                          Pay {formatINR(job.pendingAmount)}
+                          Collect {formatINR(inv.pendingAmount)}
                         </Button>
                       </div>
                     ))}
@@ -305,11 +273,11 @@ export default function Payments() {
             <thead>
               <tr>
                 <Th>Receipt #</Th>
-                <Th>Customer</Th>
-                <Th>Reference</Th>
+                <Th>Buyer / Retailer</Th>
+                <Th>Invoice</Th>
                 <Th>Method</Th>
                 <Th>Date</Th>
-                <Th className="text-right">Amount</Th>
+                <Th className="text-right">Amount Received</Th>
                 <Th className="text-right">Receipt</Th>
               </tr>
             </thead>
@@ -317,9 +285,9 @@ export default function Payments() {
               {data?.payments?.map((p) => (
                 <tr key={p.id} className="hover:bg-[var(--bg-hover)]/50">
                   <Td className="font-mono text-xs font-semibold">{p.receiptNumber}</Td>
-                  <Td className="text-xs font-medium">{p.customer?.name || 'Walk-in'}</Td>
+                  <Td className="text-xs font-medium">{p.customer?.name || 'Walk-in Buyer'}</Td>
                   <Td className="text-xs text-[var(--text-secondary)]">
-                    {p.invoice?.invoiceNumber || p.serviceJob?.jobCardNumber || 'Account Credit'}
+                    {p.invoice?.invoiceNumber || 'Account Credit'}
                   </Td>
                   <Td>
                     <Badge tone="info">{p.method}</Badge>
@@ -392,7 +360,7 @@ export default function Payments() {
         open={Boolean(collectTarget)}
         onClose={() => setCollectTarget(null)}
         title={`Collect Payment — ${collectTarget?.name || ''}`}
-        subtitle={`Current Outstanding Balance: ${formatINR(collectTarget?.outstandingBalance)} (Partial payments preserve remaining balance)`}
+        subtitle={`Current Pending Baaki: ${formatINR(collectTarget?.outstandingBalance)}`}
       >
         <form onSubmit={handleCollectPayment} className="space-y-4">
           <div>
@@ -486,12 +454,8 @@ export default function Payments() {
                 <span>{receiptModal.method}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[var(--text-secondary)]">Against Reference:</span>
-                <span>
-                  {receiptModal.invoice?.invoiceNumber ||
-                    receiptModal.serviceJob?.jobCardNumber ||
-                    'Account Balance'}
-                </span>
+                <span className="text-[var(--text-secondary)]">Against Invoice:</span>
+                <span>{receiptModal.invoice?.invoiceNumber || 'Account Balance'}</span>
               </div>
               <div className="flex justify-between pt-2 border-t border-[var(--border-subtle)] text-sm font-bold">
                 <span>Amount Paid:</span>
@@ -515,14 +479,14 @@ export default function Payments() {
       <Modal
         open={expenseOpen}
         onClose={() => setExpenseOpen(false)}
-        title="Record Shop Expense"
+        title="Record Godown / Shop Expense"
       >
         <form onSubmit={handleAddExpense} className="space-y-3.5">
           <div>
             <Label>Expense Title *</Label>
             <Input
               required
-              placeholder="e.g. Workshop Electricity Bill"
+              placeholder="e.g. Godown Rent / Transport Freight"
               value={expForm.title}
               onChange={(e) => setExpForm({ ...expForm, title: e.target.value })}
             />
@@ -534,10 +498,10 @@ export default function Payments() {
                 value={expForm.category}
                 onChange={(e) => setExpForm({ ...expForm, category: e.target.value })}
               >
-                <option value="Rent">Rent</option>
-                <option value="Utilities">Utilities</option>
-                <option value="Workshop Tools">Workshop Tools</option>
-                <option value="Salaries">Salaries</option>
+                <option value="Rent">Godown / Shop Rent</option>
+                <option value="Transport">Transport & Delivery</option>
+                <option value="Utilities">Utilities & Electricity</option>
+                <option value="Salaries">Staff Salaries</option>
                 <option value="Operations">Operations</option>
               </Select>
             </div>

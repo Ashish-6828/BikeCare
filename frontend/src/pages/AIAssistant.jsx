@@ -11,13 +11,13 @@ import { Input } from '../components/ui/Input';
 import { Badge } from '../components/ui/Badge';
 
 const samplePrompts = [
-  'Aaj kitni sale hui?',
-  'Hero engine oil ka stock kitna hai?',
-  'Kitne customers ka payment pending hai?',
-  'Supplier se kitna stock aana baki hai?',
+  'Store par kitna oil rakha hai?',
+  'Aaj kitna oil supply hua?',
+  'Kitne buyers ne payment ki aur kitni baaki hai?',
+  'Aage se company se kitna oil aane wala hai?',
+  'Company ko kitni payment de di hai?',
   'Is month kitna profit hua?',
-  'Which products need reordering?',
-  'Which products sell the most?',
+  'Which oils need reordering?',
 ];
 
 export default function AIAssistant() {
@@ -25,7 +25,7 @@ export default function AIAssistant() {
     {
       role: 'assistant',
       content:
-        'Namaste! Main MotoDesk AI hoon. Aap mujhse Hindi, Hinglish ya English mein apni shop ki sales, Hero engine oil stock, pending payments, incoming POs ya monthly profit ke baare mein pooch sakte hain.',
+        'Namaste! Main MotoDesk AI hoon. Aap mujhse Hindi, Hinglish ya English mein pooch sakte hain ki store mein kitna oil rakha hai, kitna supply hua, kitni payment aayi/baaki hai, aur company se kitna oil aane wala hai ya company ko kitni payment de di hai.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -190,27 +190,27 @@ export default function AIAssistant() {
               {insights ? (
                 <>
                   <div className="flex justify-between">
-                    <span className="text-[var(--text-secondary)]">Today's Combined Sales</span>
+                    <span className="text-[var(--text-secondary)]">Today's Oil Supply</span>
                     <span className="font-bold tabular-nums">
                       {formatINR(insights.today?.combinedSalesToday)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[var(--text-secondary)]">Monthly Net Profit</span>
-                    <span className="font-bold tabular-nums text-emerald-400">
-                      {formatINR(insights.monthlyProfitLoss?.netProfit)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[var(--text-secondary)]">Pending Receivables</span>
+                    <span className="text-[var(--text-secondary)]">Buyer Payment Pending</span>
                     <span className="font-bold tabular-nums text-amber-400">
                       {formatINR(insights.pendingPayments?.totalOutstandingAmount)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[var(--text-secondary)]">Incoming Supplier Units</span>
+                    <span className="text-[var(--text-secondary)]">Incoming Oil from Company</span>
                     <span className="font-bold tabular-nums text-sky-400">
                       {insights.incomingStock?.totalPendingUnits} units
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[var(--text-secondary)]">Paid to Companies</span>
+                    <span className="font-bold tabular-nums text-emerald-400">
+                      {formatINR(insights.incomingStock?.companyTotalPaid)}
                     </span>
                   </div>
                 </>

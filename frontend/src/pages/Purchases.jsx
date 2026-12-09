@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, ShoppingCart, PackageCheck, Trash2, XCircle } from 'lucide-react';
+import { Plus, ShoppingCart, PackageCheck, Trash2, XCircle, Truck, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { businessService } from '../services/business.service';
 import { inventoryService } from '../services/inventory.service';
 import { getApiErrorMessage } from '../services/api';
 import { formatINR, formatDate } from '../utils/formatters';
-import { PageHeader, EmptyState, LoadingSkeleton } from '../components/common/PageHelpers';
+import { PageHeader, StatCard, EmptyState, LoadingSkeleton } from '../components/common/PageHelpers';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { Input, Select, Label, Textarea } from '../components/ui/Input';
+import { Input, Select, Label } from '../components/ui/Input';
 import { Badge } from '../components/ui/Badge';
 import { Modal } from '../components/ui/Dialog';
 import { TableWrapper, Th, Td } from '../components/ui/Table';
@@ -54,7 +54,7 @@ export default function Purchases() {
       setSuppliers(sups);
       setProducts(prods);
     } catch (err) {
-      toast.error(getApiErrorMessage(err, 'Failed to load purchases'));
+      toast.error(getApiErrorMessage(err, 'Failed to load company orders'));
     } finally {
       setLoading(false);
     }
@@ -63,6 +63,20 @@ export default function Purchases() {
   useEffect(() => {
     loadData();
   }, [statusFilter]);
+
+  const incomingUnits = purchases
+    .filter((po) => ['ORDERED', 'PARTIALLY_RECEIVED'].includes(po.status))
+    .reduce(
+      (sum, po) =>
+        sum + po.items.reduce((s, it) => s + Math.max(0, it.orderedQty - it.receivedQty), 0),
+      0
+    );
+
+  const totalPaidToCompanies = suppliers.reduce((s, sup) => s + Number(sup.totalPaid || 0), 0);
+  const totalCompanyPayable = suppliers.reduce(
+    (s, sup) => s + Number(sup.outstandingBalance || 0),
+    0
+  );
 
   const openCreateModal = () => {
     const firstProd = products[0];
@@ -100,11 +114,11 @@ export default function Purchases() {
     setSubmitting(true);
     try {
       await businessService.createPurchase(poForm);
-      toast.success('Purchase Order created (stock will update only upon receipt)');
+      toast.success('Company order placed (store stock updates upon delivery receipt)');
       setCreateOpen(false);
       loadData();
     } catch (err) {
-      toast.error(getApiErrorMessage(err, 'Failed to create purchase order'));
+      toast.error(getApiErrorMessage(err, 'Failed to create company order'));
     } finally {
       setSubmitting(false);
     }
@@ -130,11 +144,11 @@ export default function Purchases() {
         receiveQty: Number(receiveQty || 0),
       }));
       await businessService.receivePurchase(receiveModal.id, { items, notes: receiveNotes });
-      toast.success('Goods received and inventory updated inside transaction');
+      toast.success('Delivery received and added to store oil stock');
       setReceiveModal(null);
       loadData();
     } catch (err) {
-      toast.error(getApiErrorMessage(err, 'Failed to receive goods'));
+      toast.error(getApiErrorMessage(err, 'Failed to receive delivery'));
     } finally {
       setSubmitting(false);
     }
@@ -143,7 +157,7 @@ export default function Purchases() {
   const handleStatusChange = async (poId, status) => {
     try {
       await businessService.updatePurchaseStatus(poId, status);
-      toast.success(`PO marked as ${status}`);
+      toast.success(`Order marked as ${status}`);
       loadData();
     } catch (err) {
       toast.error(getApiErrorMessage(err));
@@ -153,15 +167,39 @@ export default function Purchases() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Purchases & Incoming Stock"
-        description="Manage supplier purchase orders and receive deliveries safely into inventory"
+        title="Company Orders & Incoming Oil"
+        description="Track how much oil is coming from companies and receive stock directly into your store"
         actions={
           <Button size="sm" onClick={openCreateModal}>
             <Plus className="h-4 w-4" />
-            New Purchase Order
+            New Company Order
           </Button>
         }
       />
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <StatCard
+          label="Oil Coming from Companies"
+          value={`${incomingUnits.toLocaleString('en-IN')} units`}
+          subvalue="Ordered & pending delivery"
+          icon={Truck}
+          tone="info"
+        />
+        <StatCard
+          label="Total Paid to Companies"
+          value={formatINR(totalPaidToCompanies)}
+          subvalue="Payment already given"
+          icon={Wallet}
+          tone="success"
+        />
+        <StatCard
+          label="Company Payment Baaki"
+          value={formatINR(totalCompanyPayable)}
+          subvalue="Remaining payable to companies"
+          icon={ShoppingCart}
+          tone="warning"
+        />
+      </div>
 
       <Card>
         <div className="p-4 border-b border-[var(--border-subtle)] flex flex-wrap gap-2">
@@ -184,19 +222,19 @@ export default function Purchases() {
         ) : purchases.length === 0 ? (
           <EmptyState
             icon={ShoppingCart}
-            title="No purchase orders found"
-            description="Create a supplier purchase order to track incoming Hero oils and spare parts."
-            action={<Button onClick={openCreateModal}>Create Purchase Order</Button>}
+            title="No company orders found"
+            description="Create a company order to track incoming Hero, Castrol, or Motul oil stock."
+            action={<Button onClick={openCreateModal}>Place Company Order</Button>}
           />
         ) : (
           <TableWrapper>
             <thead>
               <tr>
-                <Th>PO Number</Th>
-                <Th>Supplier</Th>
+                <Th>Order #</Th>
+                <Th>Oil Company</Th>
                 <Th>Order / ETA</Th>
-                <Th>Items Progress</Th>
-                <Th className="text-right">Total Amount</Th>
+                <Th>Incoming Progress</Th>
+                <Th className="text-right">Order Amount</Th>
                 <Th>Status</Th>
                 <Th className="text-right">Actions</Th>
               </tr>
@@ -211,7 +249,7 @@ export default function Purchases() {
                     <Td>
                       <p className="font-mono font-semibold text-xs">{po.poNumber}</p>
                       <p className="text-[11px] text-[var(--text-muted)]">
-                        {po.items.length} line item(s)
+                        {po.items.length} oil item(s)
                       </p>
                     </Td>
                     <Td className="font-medium text-xs">{po.supplier?.name}</Td>
@@ -227,7 +265,7 @@ export default function Purchases() {
                       </span>
                       {pendingTotal > 0 && (
                         <span className="block text-[11px] text-amber-400">
-                          {pendingTotal} pending
+                          {pendingTotal} aane wala hai
                         </span>
                       )}
                     </Td>
@@ -253,14 +291,14 @@ export default function Purchases() {
                         {['ORDERED', 'PARTIALLY_RECEIVED'].includes(po.status) && (
                           <Button size="sm" onClick={() => openReceive(po)}>
                             <PackageCheck className="h-3.5 w-3.5" />
-                            Receive
+                            Receive Oil
                           </Button>
                         )}
                         {['DRAFT', 'ORDERED'].includes(po.status) && (
                           <Button
                             size="icon"
                             variant="ghost"
-                            title="Cancel PO"
+                            title="Cancel Order"
                             onClick={() => handleStatusChange(po.id, 'CANCELLED')}
                           >
                             <XCircle className="h-4 w-4 text-red-400" />
@@ -280,20 +318,20 @@ export default function Purchases() {
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Create Supplier Purchase Order"
-        subtitle="Stock will remain unchanged until goods are physically received"
+        title="New Oil Company Order"
+        subtitle="Store stock updates only when the shipment arrives"
         maxWidth="max-w-3xl"
       >
         <form onSubmit={handleCreatePO} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2">
-              <Label>Supplier *</Label>
+              <Label>Oil Company / Distributor *</Label>
               <Select
                 required
                 value={poForm.supplierId}
                 onChange={(e) => setPoForm({ ...poForm, supplierId: e.target.value })}
               >
-                <option value="">Select Supplier</option>
+                <option value="">Select Company</option>
                 {suppliers.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
@@ -302,7 +340,7 @@ export default function Purchases() {
               </Select>
             </div>
             <div>
-              <Label>Initial Status</Label>
+              <Label>Order Status</Label>
               <Select
                 value={poForm.status}
                 onChange={(e) => setPoForm({ ...poForm, status: e.target.value })}
@@ -320,9 +358,9 @@ export default function Purchases() {
               />
             </div>
             <div className="sm:col-span-2">
-              <Label>Notes</Label>
+              <Label>Notes / Transport Details</Label>
               <Input
-                placeholder="Optional order reference or remarks"
+                placeholder="Optional bill / transport reference"
                 value={poForm.notes}
                 onChange={(e) => setPoForm({ ...poForm, notes: e.target.value })}
               />
@@ -357,7 +395,7 @@ export default function Purchases() {
                 className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] items-end"
               >
                 <div className="sm:col-span-5">
-                  <Label>Product</Label>
+                  <Label>Oil / Product</Label>
                   <Select
                     required
                     value={item.productId}
@@ -386,7 +424,7 @@ export default function Purchases() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <Label>Unit Cost (₹)</Label>
+                  <Label>Rate (₹)</Label>
                   <Input
                     type="number"
                     step="0.01"
@@ -438,7 +476,7 @@ export default function Purchases() {
               Cancel
             </Button>
             <Button type="submit" disabled={submitting}>
-              {submitting ? 'Creating...' : 'Save Purchase Order'}
+              {submitting ? 'Creating...' : 'Save Company Order'}
             </Button>
           </div>
         </form>
@@ -449,7 +487,7 @@ export default function Purchases() {
         open={Boolean(receiveModal)}
         onClose={() => setReceiveModal(null)}
         title={`Receive Stock — ${receiveModal?.poNumber || ''}`}
-        subtitle="Only entered received quantities will be added to live inventory"
+        subtitle="Entered quantities will be added immediately to store stock"
         maxWidth="max-w-2xl"
       >
         {receiveModal && (
@@ -465,7 +503,7 @@ export default function Purchases() {
                     <div>
                       <p className="text-xs font-semibold">{it.product?.name}</p>
                       <p className="text-[11px] text-[var(--text-muted)]">
-                        Ordered: {it.orderedQty} • Already Received: {it.receivedQty} • Pending:{' '}
+                        Ordered: {it.orderedQty} • Received: {it.receivedQty} • Pending:{' '}
                         <strong className="text-amber-400">{pending}</strong>
                       </p>
                     </div>
@@ -490,7 +528,7 @@ export default function Purchases() {
             <div>
               <Label>Delivery Challan / Notes</Label>
               <Input
-                placeholder="e.g. Received via Tempo MH-12, Challan #441"
+                placeholder="e.g. Received via Transport LR #441"
                 value={receiveNotes}
                 onChange={(e) => setReceiveNotes(e.target.value)}
               />
@@ -501,7 +539,7 @@ export default function Purchases() {
                 Cancel
               </Button>
               <Button type="submit" disabled={submitting}>
-                {submitting ? 'Updating Stock...' : 'Confirm Stock Receipt'}
+                {submitting ? 'Updating Stock...' : 'Confirm Delivery'}
               </Button>
             </div>
           </form>

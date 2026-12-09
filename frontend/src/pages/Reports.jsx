@@ -12,16 +12,15 @@ import { TableWrapper, Th, Td } from '../components/ui/Table';
 
 const reportTypes = [
   { value: 'profit-loss', label: 'Profit & Loss Statement' },
-  { value: 'daily-sales', label: 'Daily Sales Report' },
-  { value: 'weekly-sales', label: 'Weekly Sales Report' },
-  { value: 'monthly-sales', label: 'Monthly Sales Report' },
+  { value: 'daily-sales', label: 'Daily Oil Supply Report' },
+  { value: 'weekly-sales', label: 'Weekly Supply Report' },
+  { value: 'monthly-sales', label: 'Monthly Supply Report' },
   { value: 'yearly-revenue', label: 'Yearly Revenue Report' },
-  { value: 'stock', label: 'Full Stock Valuation Report' },
+  { value: 'stock', label: 'Full Store Oil Stock Report' },
   { value: 'low-stock', label: 'Low-Stock & Reorder Report' },
-  { value: 'customer-outstanding', label: 'Customer Outstanding Report' },
-  { value: 'supplier-outstanding', label: 'Supplier Outstanding Report' },
-  { value: 'purchases', label: 'Purchase Orders Report' },
-  { value: 'services', label: 'Bike Services Report' },
+  { value: 'customer-outstanding', label: 'Buyer Pending Payment (Baaki) Report' },
+  { value: 'supplier-outstanding', label: 'Company Payment (Paid vs Baaki) Report' },
+  { value: 'purchases', label: 'Company Stock Orders Report' },
 ];
 
 export default function Reports() {

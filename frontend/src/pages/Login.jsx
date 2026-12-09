@@ -112,7 +112,7 @@ export default function Login() {
           {mode === 'login' ? 'Sign in to your workshop' : 'Create your account'}
         </h1>
         <p className="text-xs text-[var(--text-secondary)]">
-          Bike Service Center, Hero Engine Oil & Spare Parts Management
+          Wholesale Engine Oil Stock, Supply & Distribution Management
         </p>
       </div>
 
@@ -210,7 +210,7 @@ export default function Login() {
                   >
                     <div className="flex items-center gap-1.5 text-xs font-semibold">
                       <UserCog className="h-3.5 w-3.5 text-[var(--accent-color)]" />
-                      Staff / Mechanic
+                      Staff / Manager
                     </div>
                     <p className="text-[10px] text-[var(--text-muted)] mt-0.5">
                       Join existing workshop

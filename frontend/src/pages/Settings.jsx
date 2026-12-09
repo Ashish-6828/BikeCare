@@ -36,13 +36,14 @@ const accentPresets = [
 
 const widgetLabels = {
   kpis: 'Executive KPI Cards',
-  salesOverview: '14-Day Sales & Profit Chart',
+  incomingOrders: 'Incoming Oil from Companies',
+  companyPayables: 'Company Payments (Paid vs Baaki)',
+  pendingPayments: 'Buyers Pending Payments',
+  salesOverview: '14-Day Oil Supply & Profit Chart',
   monthlyRevenue: '6-Month Revenue & Expense Chart',
-  topProducts: 'Top-Selling Products',
-  recentTransactions: 'Recent Payments & Transactions',
-  recentServices: 'Recent Bike Service Orders',
-  pendingPayments: 'Pending Customer Payments',
-  recentCustomers: 'Recent Customers',
+  topProducts: 'Top-Selling Oils',
+  recentTransactions: 'Recent Payments Received',
+  recentCustomers: 'Recent Retailers / Buyers',
 };
 
 export default function Settings() {
@@ -544,7 +545,7 @@ export default function Settings() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <UserPlus className="h-4 w-4 text-[var(--accent-color)]" />
-                Workshop Team & Roles ({staffList.length})
+                Store Team & Roles ({staffList.length})
               </CardTitle>
               {shop?.slug && (
                 <Badge tone="accent" className="font-mono">

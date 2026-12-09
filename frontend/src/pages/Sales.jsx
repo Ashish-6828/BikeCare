@@ -182,8 +182,8 @@ export default function Sales() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Sales & GST Billing"
-        description="Create counter invoices, apply GST & discounts, handle credit sales & download PDFs"
+        title="Oil Supply & Billing"
+        description="Dispatch engine oil to retailers & workshops, track payment received vs baaki & download PDF"
         actions={
           <Button
             size="sm"
@@ -197,7 +197,7 @@ export default function Sales() {
             }}
           >
             <Plus className="h-4 w-4" />
-            New Invoice
+            New Supply Bill
           </Button>
         }
       />
@@ -363,9 +363,9 @@ export default function Sales() {
           {/* Right: Cart & Billing Summary */}
           <div className="lg:col-span-6 space-y-4">
             <div>
-              <Label>Customer (required for credit / partial payment)</Label>
+              <Label>Retailer / Buyer (required for credit / partial payment)</Label>
               <Select value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
-                <option value="">Walk-in Customer (Full Cash/UPI)</option>
+                <option value="">Cash / Direct Counter Buyer</option>
                 {customers.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name} ({c.phone})

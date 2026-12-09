@@ -9,7 +9,6 @@ import {
   Truck,
   Users,
   Wallet,
-  Wrench,
   BarChart3,
   Sparkles,
   Settings,
@@ -29,25 +28,24 @@ export const navSections = [
     ],
   },
   {
-    label: 'Operations',
+    label: 'Oil Store & Supply',
     items: [
-      { to: '/sales', label: 'Sales & Billing', icon: ReceiptIndianRupee },
-      { to: '/services', label: 'Bike Services', icon: Wrench },
-      { to: '/inventory', label: 'Inventory', icon: Boxes },
-      { to: '/products', label: 'Products Catalog', icon: Package },
+      { to: '/inventory', label: 'Oil Store Stock', icon: Boxes },
+      { to: '/products', label: 'Oil Catalog', icon: Package },
+      { to: '/sales', label: 'Oil Supply & Billing', icon: ReceiptIndianRupee },
+      { to: '/payments', label: 'Buyer Payments', icon: Wallet },
     ],
   },
   {
-    label: 'Supply & Accounts',
+    label: 'Companies & Buyers',
     items: [
-      { to: '/purchases', label: 'Purchases & Stock In', icon: ShoppingCart },
-      { to: '/suppliers', label: 'Suppliers', icon: Truck },
-      { to: '/customers', label: 'Customers', icon: Users },
-      { to: '/payments', label: 'Pending Payments', icon: Wallet },
+      { to: '/purchases', label: 'Incoming Stock (PO)', icon: ShoppingCart },
+      { to: '/suppliers', label: 'Oil Companies', icon: Truck },
+      { to: '/customers', label: 'Retailers / Buyers', icon: Users },
     ],
   },
   {
-    label: 'Insights & System',
+    label: 'Reports & System',
     items: [
       { to: '/reports', label: 'Reports & P&L', icon: BarChart3 },
       { to: '/settings', label: 'Settings', icon: Settings },

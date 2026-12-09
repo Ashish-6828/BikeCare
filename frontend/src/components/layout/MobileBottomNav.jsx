@@ -1,14 +1,20 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, ReceiptIndianRupee, Boxes, Wrench, Sparkles } from 'lucide-react';
+import {
+  LayoutDashboard,
+  ReceiptIndianRupee,
+  Boxes,
+  Wallet,
+  ShoppingCart,
+} from 'lucide-react';
 import { cn } from '../ui/Button';
 
 const mobileItems = [
   { to: '/', label: 'Home', icon: LayoutDashboard },
-  { to: '/sales', label: 'Billing', icon: ReceiptIndianRupee },
-  { to: '/services', label: 'Service', icon: Wrench },
-  { to: '/inventory', label: 'Stock', icon: Boxes },
-  { to: '/ai-assistant', label: 'AI', icon: Sparkles },
+  { to: '/inventory', label: 'Store Stock', icon: Boxes },
+  { to: '/sales', label: 'Supply', icon: ReceiptIndianRupee },
+  { to: '/payments', label: 'Payments', icon: Wallet },
+  { to: '/purchases', label: 'Company', icon: ShoppingCart },
 ];
 
 export function MobileBottomNav() {
