@@ -79,7 +79,7 @@ export default function Login() {
           <div className="p-1 rounded-2xl border border-[var(--accent-border)] bg-black shadow-lg">
             <img
               src={branding?.shopLogoUrl || '/mv-oil-logo.jpg'}
-              alt="MV OIL COMPANY"
+              alt="MV OIL'S & COMPANY"
               className="h-20 w-auto max-w-[180px] rounded-xl object-contain"
               onError={(e) => {
                 e.currentTarget.src = '/mv-oil-logo.jpg';
@@ -89,12 +89,12 @@ export default function Login() {
         </div>
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)]">
           <span className="h-2 w-2 rounded-full bg-[var(--accent-color)]" />
-          <span className="text-xs font-bold tracking-wider uppercase text-[var(--text-primary)]">
-            MV OIL COMPANY
+          <span className="text-xs font-bold tracking-wider text-[var(--text-primary)]">
+            MV OIL'S &amp; COMPANY
           </span>
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-          {mode === 'login' ? 'Sign in to MV OIL COMPANY' : 'Join MV OIL COMPANY as Staff'}
+          {mode === 'login' ? "Sign in to MV OIL'S & COMPANY" : "Join MV OIL'S & COMPANY as Staff"}
         </h1>
         <p className="text-xs text-[var(--text-secondary)]">
           Wholesale Engine Oil Stock, Supply & Distribution Management
