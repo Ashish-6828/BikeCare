@@ -42,6 +42,11 @@ async function buildAuthPayload(userId) {
     Setting.findOne({ shopId: userDoc.shopId, userId: userDoc._id }),
   ]);
 
+  if (settingsDoc && settingsDoc.dashboardTitle === 'MotoDesk Pro') {
+    settingsDoc.dashboardTitle = 'MV OIL';
+    await settingsDoc.save();
+  }
+
   const user = userDoc.toJSON();
   const shop = shopDoc ? shopDoc.toJSON() : null;
   const settings = settingsDoc ? settingsDoc.toJSON() : null;
@@ -134,7 +139,7 @@ export async function registerShopAndAdmin(data) {
           {
             shopId: targetShop._id,
             userId: user._id,
-            dashboardTitle: 'MotoDesk Pro',
+            dashboardTitle: 'MV OIL',
             shopName: targetShop.name,
             widgetVisibility: {
               kpis: true,
@@ -177,7 +182,7 @@ export async function registerShopAndAdmin(data) {
     return { ...payload, accessToken, refreshToken };
   }
 
-  const baseSlug = slugify(data.shopName) || 'motodesk-shop';
+  const baseSlug = slugify(data.shopName) || 'mv-oil-shop';
   const slug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
 
   const created = await runInTransaction(async (session) => {
@@ -214,7 +219,7 @@ export async function registerShopAndAdmin(data) {
         {
           shopId: shop._id,
           userId: user._id,
-          dashboardTitle: 'MotoDesk Pro',
+          dashboardTitle: 'MV OIL',
           shopName: shop.name,
           widgetVisibility: {
             kpis: true,
@@ -358,8 +363,8 @@ export async function createShopStaff(shopId, data) {
         {
           shopId,
           userId: user._id,
-          dashboardTitle: 'MotoDesk Pro',
-          shopName: shop?.name || 'MotoDesk Pro',
+          dashboardTitle: 'MV OIL',
+          shopName: shop?.name || 'MV OIL',
           widgetVisibility: {
             kpis: true,
             salesOverview: true,
@@ -414,7 +419,7 @@ export async function toggleStaffActive(shopId, actorUserId, targetUserId) {
 export async function regenerateShopInviteCode(shopId) {
   const shop = await Shop.findById(shopId);
   if (!shop) throw new AppError('Shop not found', 404);
-  const baseSlug = slugify(shop.name) || 'motodesk';
+  const baseSlug = slugify(shop.name) || 'mv-oil';
   shop.slug = `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`;
   await shop.save();
   return shop.toJSON();

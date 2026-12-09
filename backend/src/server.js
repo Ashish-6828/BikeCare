@@ -8,7 +8,7 @@ async function startServer() {
     console.log('MongoDB Atlas connected (database: motodesk_pro)');
 
     app.listen(env.port, () => {
-      console.log(`MotoDesk Pro API running on http://localhost:${env.port}`);
+      console.log(`MV OIL API running on http://localhost:${env.port}`);
     });
   } catch (err) {
     console.error('Failed to connect to MongoDB:', err.message || err);

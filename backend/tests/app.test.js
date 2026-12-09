@@ -76,7 +76,7 @@ test('Express app health endpoint and protected route guard work', async () => {
     assert.equal(healthRes.status, 200);
     const healthBody = await healthRes.json();
     assert.equal(healthBody.success, true);
-    assert.equal(healthBody.service, 'MotoDesk Pro API');
+    assert.equal(healthBody.service, 'MV OIL API');
 
     const protectedRes = await fetch(`http://127.0.0.1:${port}/api/dashboard`);
     assert.equal(protectedRes.status, 401);

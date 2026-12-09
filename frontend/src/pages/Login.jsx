@@ -50,7 +50,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       await login(values);
-      toast.success('Welcome back to MotoDesk Pro');
+      toast.success('Welcome back to MV OIL');
       navigate('/');
     } catch (err) {
       toast.error(getApiErrorMessage(err, 'Login failed'));
@@ -76,9 +76,9 @@ export default function Login() {
     <div className="space-y-6">
       <div className="text-center space-y-2">
         <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-          <img src="/logo.svg" alt="MotoDesk" className="h-6 w-6 rounded-full" />
+          <img src="/logo.svg" alt="MV OIL" className="h-6 w-6 rounded-full" />
           <span className="text-xs font-semibold tracking-wide text-[var(--text-primary)]">
-            MotoDesk Pro
+            MV OIL
           </span>
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">

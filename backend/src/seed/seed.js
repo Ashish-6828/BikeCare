@@ -111,7 +111,7 @@ async function seed() {
     await Setting.create({
       shopId: shop._id,
       userId: u._id,
-      dashboardTitle: 'MotoDesk Pro',
+      dashboardTitle: 'MV OIL',
       shopName: shop.name,
       themeMode: 'dark',
       accentColor: '#f97316',

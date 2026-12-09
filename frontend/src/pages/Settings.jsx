@@ -50,7 +50,7 @@ const widgetLabels = {
 export default function Settings() {
   const { user, shop, settings, previewTheme, updatePreferences, setShop } = useAuth();
   const [form, setForm] = useState({
-    dashboardTitle: 'MotoDesk Pro',
+    dashboardTitle: 'MV OIL',
     shopName: '',
     shopPhone: '',
     shopEmail: '',
@@ -85,7 +85,10 @@ export default function Settings() {
   useEffect(() => {
     if (settings || shop || user) {
       setForm({
-        dashboardTitle: settings?.dashboardTitle || 'MotoDesk Pro',
+        dashboardTitle:
+          !settings?.dashboardTitle || settings.dashboardTitle === 'MotoDesk Pro'
+            ? 'MV OIL'
+            : settings.dashboardTitle,
         shopName: shop?.name || settings?.shopName || '',
         shopPhone: shop?.phone || '',
         shopEmail: shop?.email || '',

@@ -4,8 +4,8 @@ const settingSchema = new mongoose.Schema(
   {
     shopId: { type: mongoose.Schema.Types.ObjectId, ref: 'Shop', required: true, index: true },
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    dashboardTitle: { type: String, default: 'MotoDesk Pro' },
-    shopName: { type: String, default: 'Shree Ganesh MotoCare' },
+    dashboardTitle: { type: String, default: 'MV OIL' },
+    shopName: { type: String, default: 'MV OIL' },
     shopLogoUrl: { type: String, default: null },
     themeMode: { type: String, default: 'dark' },
     accentColor: { type: String, default: '#f97316' },

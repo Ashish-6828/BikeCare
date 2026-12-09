@@ -113,7 +113,7 @@ export default function Inventory() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'motodesk-inventory.csv';
+      a.download = 'mv-oil-inventory.csv';
       a.click();
       URL.revokeObjectURL(url);
       toast.success('Inventory CSV exported');

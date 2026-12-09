@@ -77,7 +77,7 @@ app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
 app.get('/', (_req, res) => {
   res.json({
     success: true,
-    service: 'MotoDesk Pro API',
+    service: 'MV OIL API',
     status: 'ok',
     health: '/api/health',
   });
@@ -86,7 +86,7 @@ app.get('/', (_req, res) => {
 app.get('/api/health', (_req, res) => {
   res.json({
     success: true,
-    service: 'MotoDesk Pro API',
+    service: 'MV OIL API',
     status: 'ok',
     timestamp: new Date().toISOString(),
   });

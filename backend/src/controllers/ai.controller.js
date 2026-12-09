@@ -20,7 +20,7 @@ export const askAi = asyncHandler(async (req, res) => {
   const shop = await Shop.findById(req.user.shopId).select('name');
   const result = await aiService.askAiAssistant(
     req.user.shopId,
-    shop?.name || 'MotoDesk Pro',
+    shop?.name || 'MV OIL',
     req.body.message,
     req.body.history
   );

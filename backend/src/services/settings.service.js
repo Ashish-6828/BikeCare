@@ -10,6 +10,11 @@ export async function getUserSettings(shopId, userId) {
     Notification.find({ shopId }).sort({ createdAt: -1 }).limit(25),
   ]);
 
+  if (settings && settings.dashboardTitle === 'MotoDesk Pro') {
+    settings.dashboardTitle = 'MV OIL';
+    await settings.save();
+  }
+
   return {
     user: user ? user.toJSON() : null,
     shop: shop ? shop.toJSON() : null,

@@ -110,6 +110,8 @@ export function AuthProvider({ children }) {
       setNotifications(notifs);
     } catch {
       setAccessToken(null);
+      localStorage.removeItem('mvoil_refresh_token');
+      localStorage.removeItem('motodesk_access_token');
       localStorage.removeItem('motodesk_refresh_token');
       setUser(null);
       setShop(null);
@@ -126,15 +128,15 @@ export function AuthProvider({ children }) {
       setShop(null);
       setSettings(null);
     };
-    window.addEventListener('motodesk:unauthorized', handleUnauthorized);
-    return () => window.removeEventListener('motodesk:unauthorized', handleUnauthorized);
+    window.addEventListener('mvoil:unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('mvoil:unauthorized', handleUnauthorized);
   }, [loadSession]);
 
   const login = async (credentials) => {
     const data = await authService.login(credentials);
     setAccessToken(data.accessToken);
     if (data.refreshToken) {
-      localStorage.setItem('motodesk_refresh_token', data.refreshToken);
+      localStorage.setItem('mvoil_refresh_token', data.refreshToken);
     }
     setUser(data.user);
     setShop(data.shop);
@@ -149,7 +151,7 @@ export function AuthProvider({ children }) {
     const data = await authService.register(payload);
     setAccessToken(data.accessToken);
     if (data.refreshToken) {
-      localStorage.setItem('motodesk_refresh_token', data.refreshToken);
+      localStorage.setItem('mvoil_refresh_token', data.refreshToken);
     }
     setUser(data.user);
     setShop(data.shop);
@@ -165,6 +167,8 @@ export function AuthProvider({ children }) {
       // Ignore network logout error
     }
     setAccessToken(null);
+    localStorage.removeItem('mvoil_access_token');
+    localStorage.removeItem('mvoil_refresh_token');
     localStorage.removeItem('motodesk_access_token');
     localStorage.removeItem('motodesk_refresh_token');
     sessionStorage.clear();

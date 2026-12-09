@@ -73,7 +73,7 @@ export const getValuation = asyncHandler(async (req, res) => {
 export const exportCsv = asyncHandler(async (req, res) => {
   const csv = await inventoryService.exportInventoryCsv(req.user.shopId);
   res.setHeader('Content-Type', 'text/csv');
-  res.setHeader('Content-Disposition', 'attachment; filename="motodesk-inventory.csv"');
+  res.setHeader('Content-Disposition', 'attachment; filename="mv-oil-inventory.csv"');
   res.send(csv);
 });
 

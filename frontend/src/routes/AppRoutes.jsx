@@ -23,8 +23,8 @@ function ProtectedRoute({ children }) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)]">
         <div className="flex flex-col items-center gap-3">
-          <img src="/logo.svg" alt="MotoDesk" className="h-10 w-10 animate-pulse" />
-          <p className="text-xs text-[var(--text-secondary)]">Loading MotoDesk Pro...</p>
+          <img src="/logo.svg" alt="MV OIL" className="h-10 w-10 animate-pulse" />
+          <p className="text-xs text-[var(--text-secondary)]">Loading MV OIL...</p>
         </div>
       </div>
     );

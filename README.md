@@ -1,6 +1,6 @@
-# MotoDesk Pro — Bike Service Center & Inventory Management System
+# MV OIL — Wholesale Oil Stockist & Distribution Management System
 
-MotoDesk Pro is a full-stack SaaS platform tailored for Indian motorcycle service centers and spare parts shops (specializing in Hero Genuine engine oils and two-wheeler spare parts).
+MV OIL is a full-stack SaaS platform tailored for Indian wholesale engine oil & lubricants stockists and distributors (specializing in Hero Genuine engine oils and wholesale oil supply).
 
 ---
 

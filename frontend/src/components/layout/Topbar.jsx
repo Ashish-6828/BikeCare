@@ -46,13 +46,15 @@ export function Topbar({ onOpenMobileMenu }) {
         </button>
 
         <span className="sm:hidden text-sm font-bold truncate max-w-[150px] text-[var(--text-primary)]">
-          {settings?.dashboardTitle || 'MotoDesk Pro'}
+          {!settings?.dashboardTitle || settings.dashboardTitle === 'MotoDesk Pro'
+            ? 'MV OIL'
+            : settings.dashboardTitle}
         </span>
 
         <div className="hidden sm:flex items-center gap-2 text-xs text-[var(--text-secondary)]">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
           <span className="font-medium text-[var(--text-primary)] truncate max-w-[240px]">
-            {shop?.name || 'MotoDesk Pro'}
+            {shop?.name || 'MV OIL'}
           </span>
         </div>
       </div>

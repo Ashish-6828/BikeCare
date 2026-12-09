@@ -49,9 +49,9 @@ export default function Reports() {
   const handleExportCsv = () => {
     if (!report) return;
     if (report.summary) {
-      downloadCsv(`motodesk-${type}.csv`, [report.summary]);
+      downloadCsv(`mv-oil-${type}.csv`, [report.summary]);
     } else if (report.rows?.length) {
-      downloadCsv(`motodesk-${type}.csv`, report.rows);
+      downloadCsv(`mv-oil-${type}.csv`, report.rows);
     } else {
       toast.error('No rows to export');
     }

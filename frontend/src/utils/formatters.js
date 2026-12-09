@@ -60,7 +60,7 @@ export function downloadCsv(filename, rows) {
 
 export function generateInvoicePdf(invoice, shop) {
   const doc = new jsPDF();
-  const shopName = shop?.name || 'MotoDesk Pro Bike Service & Spares';
+  const shopName = shop?.name || 'MV OIL Wholesale & Lubricants';
 
   doc.setFontSize(18);
   doc.setTextColor(15, 23, 42);
@@ -150,7 +150,7 @@ export function generateReportPdf(title, columns, rows) {
   doc.text(title, 14, 16);
   doc.setFontSize(9);
   doc.setTextColor(100, 116, 139);
-  doc.text(`Generated on ${new Date().toLocaleString('en-IN')} — MotoDesk Pro`, 14, 22);
+  doc.text(`Generated on ${new Date().toLocaleString('en-IN')} — MV OIL`, 14, 22);
 
   autoTable(doc, {
     startY: 28,

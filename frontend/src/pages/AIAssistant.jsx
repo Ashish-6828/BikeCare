@@ -25,7 +25,7 @@ export default function AIAssistant() {
     {
       role: 'assistant',
       content:
-        'Namaste! Main MotoDesk AI hoon. Aap mujhse Hindi, Hinglish ya English mein pooch sakte hain ki store mein kitna oil rakha hai, kitna supply hua, kitni payment aayi/baaki hai, aur company se kitna oil aane wala hai ya company ko kitni payment de di hai.',
+        'Namaste! Main MV OIL AI hoon. Aap mujhse Hindi, Hinglish ya English mein pooch sakte hain ki store mein kitna oil rakha hai, kitna supply hua, kitni payment aayi/baaki hai, aur company se kitna oil aane wala hai ya company ko kitni payment de di hai.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -88,7 +88,7 @@ export default function AIAssistant() {
           <CardHeader>
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-[var(--accent-color)]" />
-              <CardTitle>MotoDesk Copilot (Read-Only Safe Mode)</CardTitle>
+              <CardTitle>MV OIL Copilot (Read-Only Safe Mode)</CardTitle>
             </div>
             <Badge tone={insights?.aiConfigured ? 'success' : 'info'}>
               {insights?.aiConfigured ? 'OpenAI Connected' : 'Smart Live DB Mode'}

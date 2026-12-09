@@ -13,14 +13,14 @@ export const api = axios.create({
   withCredentials: true,
 });
 
-let accessTokenMemory = localStorage.getItem('motodesk_access_token') || null;
+let accessTokenMemory = localStorage.getItem('mvoil_access_token') || null;
 
 export function setAccessToken(token) {
   accessTokenMemory = token;
   if (token) {
-    localStorage.setItem('motodesk_access_token', token);
+    localStorage.setItem('mvoil_access_token', token);
   } else {
-    localStorage.removeItem('motodesk_access_token');
+    localStorage.removeItem('mvoil_access_token');
   }
 }
 
@@ -70,7 +70,7 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const refreshToken = localStorage.getItem('motodesk_refresh_token');
+        const refreshToken = localStorage.getItem('mvoil_refresh_token');
         const res = await axios.post(
           `${API_BASE_URL}/auth/refresh`,
           refreshToken ? { refreshToken } : {},
@@ -80,7 +80,7 @@ api.interceptors.response.use(
         const newRefresh = res.data?.data?.refreshToken;
         if (newAccess) {
           setAccessToken(newAccess);
-          if (newRefresh) localStorage.setItem('motodesk_refresh_token', newRefresh);
+          if (newRefresh) localStorage.setItem('mvoil_refresh_token', newRefresh);
           processQueue(null, newAccess);
           originalRequest.headers.Authorization = `Bearer ${newAccess}`;
           return api(originalRequest);
@@ -88,8 +88,8 @@ api.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError, null);
         setAccessToken(null);
-        localStorage.removeItem('motodesk_refresh_token');
-        window.dispatchEvent(new Event('motodesk:unauthorized'));
+        localStorage.removeItem('mvoil_refresh_token');
+        window.dispatchEvent(new Event('mvoil:unauthorized'));
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

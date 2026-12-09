@@ -56,7 +56,10 @@ export const navSections = [
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
   const { user, shop, settings } = useAuth();
   const isAdmin = user?.role === 'ADMIN';
-  const title = settings?.dashboardTitle || 'MotoDesk Pro';
+  const title =
+    !settings?.dashboardTitle || settings.dashboardTitle === 'MotoDesk Pro'
+      ? 'MV OIL'
+      : settings.dashboardTitle;
   const logoSrc = shop?.logoUrl || settings?.shopLogoUrl || '/logo.svg';
 
   const renderNav = (isCollapsed = false) => (
@@ -71,7 +74,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
         <div className="flex items-center gap-3 min-w-0 shrink-0">
           <img
             src={logoSrc}
-            alt="MotoDesk Logo"
+            alt="MV OIL Logo"
             className={cn(
               'rounded-full aspect-square object-cover border border-[var(--accent-border)] shrink-0 bg-[var(--bg-elevated)]',
               isCollapsed ? 'h-8 w-8' : 'h-9 w-9'
@@ -86,7 +89,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                 {title}
               </p>
               <p className="text-[11px] text-[var(--text-muted)] truncate">
-                {shop?.name || 'Bike Service & Spares'}
+                {shop?.name || 'Wholesale Oil Stockist'}
               </p>
             </div>
           )}
