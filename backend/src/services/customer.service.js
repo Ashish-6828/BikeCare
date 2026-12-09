@@ -9,30 +9,34 @@ export async function syncCustomerTotals(shopId, customerId, session = null) {
   const shopObjId = new mongoose.Types.ObjectId(shopId);
   const custObjId = new mongoose.Types.ObjectId(customerId);
 
-  const [invAgg, srvAgg] = await Promise.all([
-    Invoice.aggregate([
-      { $match: { shopId: shopObjId, customerId: custObjId, status: 'COMPLETED' } },
-      {
-        $group: {
-          _id: null,
-          totalAmount: { $sum: '$totalAmount' },
-          paidAmount: { $sum: '$paidAmount' },
-          pendingAmount: { $sum: '$pendingAmount' },
-        },
+  const invQuery = Invoice.aggregate([
+    { $match: { shopId: shopObjId, customerId: custObjId, status: 'COMPLETED' } },
+    {
+      $group: {
+        _id: null,
+        totalAmount: { $sum: '$totalAmount' },
+        paidAmount: { $sum: '$paidAmount' },
+        pendingAmount: { $sum: '$pendingAmount' },
       },
-    ]),
-    ServiceJob.aggregate([
-      { $match: { shopId: shopObjId, customerId: custObjId, status: { $ne: 'CANCELLED' } } },
-      {
-        $group: {
-          _id: null,
-          totalBill: { $sum: '$totalBill' },
-          paidAmount: { $sum: '$paidAmount' },
-          pendingAmount: { $sum: '$pendingAmount' },
-        },
-      },
-    ]),
+    },
   ]);
+  const srvQuery = ServiceJob.aggregate([
+    { $match: { shopId: shopObjId, customerId: custObjId, status: { $ne: 'CANCELLED' } } },
+    {
+      $group: {
+        _id: null,
+        totalBill: { $sum: '$totalBill' },
+        paidAmount: { $sum: '$paidAmount' },
+        pendingAmount: { $sum: '$pendingAmount' },
+      },
+    },
+  ]);
+  if (session) {
+    invQuery.session(session);
+    srvQuery.session(session);
+  }
+
+  const [invAgg, srvAgg] = await Promise.all([invQuery, srvQuery]);
 
   const inv = invAgg[0] || { totalAmount: 0, paidAmount: 0, pendingAmount: 0 };
   const srv = srvAgg[0] || { totalBill: 0, paidAmount: 0, pendingAmount: 0 };

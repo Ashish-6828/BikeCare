@@ -20,15 +20,23 @@ export async function connectDatabase() {
   if (mongoose.connection.readyState === 1) return mongoose.connection;
 
   await mongoose.connect(env.mongodbUri, {
-    serverSelectionTimeoutMS: 5000,
+    dbName: 'motodesk_pro',
+    serverSelectionTimeoutMS: 15000,
   });
 
-  try {
-    const admin = mongoose.connection.db.admin();
-    const hello = await admin.command({ hello: 1 });
-    supportsTransactions = Boolean(hello.setName || hello.msg === 'isdbgrid');
-  } catch {
-    supportsTransactions = false;
+  if (
+    env.mongodbUri.includes('mongodb+srv://') ||
+    env.mongodbUri.includes('replicaSet=')
+  ) {
+    supportsTransactions = true;
+  } else {
+    try {
+      const admin = mongoose.connection.db.admin();
+      const hello = await admin.command({ hello: 1 });
+      supportsTransactions = Boolean(hello.setName || hello.msg === 'isdbgrid');
+    } catch {
+      supportsTransactions = false;
+    }
   }
 
   return mongoose.connection;
