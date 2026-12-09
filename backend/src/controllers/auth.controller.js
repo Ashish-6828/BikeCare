@@ -2,10 +2,11 @@ import { asyncHandler } from '../utils/errors.js';
 import { env } from '../config/env.js';
 import * as authService from '../services/auth.service.js';
 
+const isProd = env.nodeEnv === 'production';
 const cookieOptions = {
   httpOnly: true,
-  sameSite: 'lax',
-  secure: env.nodeEnv === 'production',
+  sameSite: isProd ? 'none' : 'lax',
+  secure: isProd,
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
