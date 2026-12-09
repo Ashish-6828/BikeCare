@@ -86,17 +86,66 @@ export function applyThemeToDocument(settings) {
   );
 }
 
+const THEME_CACHE_KEY = 'mvoil_theme';
+
+function loadThemeCache() {
+  try {
+    const raw = localStorage.getItem(THEME_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveThemeCache(settingsObj, shopObj) {
+  if (!settingsObj && !shopObj) return null;
+  const cached = {
+    themeMode: settingsObj?.themeMode || 'dark',
+    accentColor: settingsObj?.accentColor || '#f97316',
+    fontFamily: settingsObj?.fontFamily || 'Inter',
+    dashboardTitle: settingsObj?.dashboardTitle || 'MV OIL',
+    shopName: shopObj?.name || settingsObj?.shopName || 'MV OIL COMPANY',
+    shopLogoUrl: shopObj?.logoUrl || settingsObj?.shopLogoUrl || null,
+  };
+  try {
+    localStorage.setItem(THEME_CACHE_KEY, JSON.stringify(cached));
+  } catch {
+    // Ignore storage quota errors
+  }
+  return cached;
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [shop, setShop] = useState(null);
   const [settings, setSettings] = useState(null);
+  const [branding, setBranding] = useState(() => loadThemeCache());
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const syncPublicBranding = useCallback(async () => {
+    try {
+      const data = await authService.branding();
+      if (data) {
+        const cached = saveThemeCache(data, { name: data.shopName, logoUrl: data.shopLogoUrl });
+        setBranding(cached);
+        applyThemeToDocument(cached);
+      }
+    } catch {
+      const cached = loadThemeCache();
+      if (cached) applyThemeToDocument(cached);
+    }
+  }, []);
+
   const loadSession = useCallback(async () => {
+    const cachedTheme = loadThemeCache();
+    if (cachedTheme) {
+      applyThemeToDocument(cachedTheme);
+    }
+
     const token = getAccessToken();
     if (!token) {
-      applyThemeToDocument(null);
+      await syncPublicBranding();
       setLoading(false);
       return;
     }
@@ -106,6 +155,7 @@ export function AuthProvider({ children }) {
       setShop(data.shop);
       setSettings(data.settings);
       applyThemeToDocument(data.settings);
+      setBranding(saveThemeCache(data.settings, data.shop));
       const notifs = await businessService.getNotifications().catch(() => []);
       setNotifications(notifs);
     } catch {
@@ -116,10 +166,11 @@ export function AuthProvider({ children }) {
       setUser(null);
       setShop(null);
       setSettings(null);
+      await syncPublicBranding();
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [syncPublicBranding]);
 
   useEffect(() => {
     loadSession();
@@ -127,6 +178,8 @@ export function AuthProvider({ children }) {
       setUser(null);
       setShop(null);
       setSettings(null);
+      const cached = loadThemeCache();
+      applyThemeToDocument(cached);
     };
     window.addEventListener('mvoil:unauthorized', handleUnauthorized);
     return () => window.removeEventListener('mvoil:unauthorized', handleUnauthorized);
@@ -142,6 +195,7 @@ export function AuthProvider({ children }) {
     setShop(data.shop);
     setSettings(data.settings);
     applyThemeToDocument(data.settings);
+    setBranding(saveThemeCache(data.settings, data.shop));
     const notifs = await businessService.getNotifications().catch(() => []);
     setNotifications(notifs);
     return data;
@@ -157,10 +211,12 @@ export function AuthProvider({ children }) {
     setShop(data.shop);
     setSettings(data.settings);
     applyThemeToDocument(data.settings);
+    setBranding(saveThemeCache(data.settings, data.shop));
     return data;
   };
 
   const logout = async () => {
+    const preservedTheme = saveThemeCache(settings, shop) || loadThemeCache();
     try {
       await authService.logout();
     } catch {
@@ -176,13 +232,16 @@ export function AuthProvider({ children }) {
     setShop(null);
     setSettings(null);
     setNotifications([]);
-    applyThemeToDocument(null);
+    applyThemeToDocument(preservedTheme);
+    if (preservedTheme) setBranding(preservedTheme);
+    syncPublicBranding();
   };
 
   const previewTheme = (partial) => {
     const merged = { ...(settings || {}), ...partial };
     setSettings(merged);
     applyThemeToDocument(merged);
+    setBranding(saveThemeCache(merged, shop));
   };
 
   const updatePreferences = async (payload) => {
@@ -192,6 +251,7 @@ export function AuthProvider({ children }) {
     if (res.settings) {
       setSettings(res.settings);
       applyThemeToDocument(res.settings);
+      setBranding(saveThemeCache(res.settings, res.shop || shop));
     }
     return res;
   };
@@ -207,6 +267,7 @@ export function AuthProvider({ children }) {
         user,
         shop,
         settings,
+        branding,
         notifications,
         loading,
         isAuthenticated: Boolean(user),
@@ -215,10 +276,14 @@ export function AuthProvider({ children }) {
         logout,
         previewTheme,
         updatePreferences,
-        setShop,
+        setShop: (nextShop) => {
+          setShop(nextShop);
+          setBranding(saveThemeCache(settings, nextShop));
+        },
         setSettings: (s) => {
           setSettings(s);
           applyThemeToDocument(s);
+          setBranding(saveThemeCache(s, shop));
         },
         refreshNotifications,
         reloadSession: loadSession,

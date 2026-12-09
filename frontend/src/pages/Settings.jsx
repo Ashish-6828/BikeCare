@@ -198,11 +198,11 @@ export default function Settings() {
           <CardContent className="space-y-3.5">
             <div className="flex items-center gap-4">
               <img
-                src={shop?.logoUrl || '/logo.svg'}
+                src={shop?.logoUrl || '/mv-oil-logo.jpg'}
                 alt="Shop Logo"
-                className="h-14 w-14 rounded-xl object-cover border border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                className="h-14 w-14 rounded-full object-cover border border-[var(--accent-border)] bg-black"
                 onError={(e) => {
-                  e.currentTarget.src = '/logo.svg';
+                  e.currentTarget.src = '/mv-oil-logo.jpg';
                 }}
               />
               {user?.role === 'ADMIN' && (

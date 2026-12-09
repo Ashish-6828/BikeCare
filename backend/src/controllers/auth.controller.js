@@ -89,6 +89,11 @@ export const createStaff = asyncHandler(async (req, res) => {
   res.status(201).json({ success: true, data: member });
 });
 
+export const branding = asyncHandler(async (_req, res) => {
+  const data = await authService.getPublicBranding();
+  res.json({ success: true, data });
+});
+
 export const toggleStaff = asyncHandler(async (req, res) => {
   const member = await authService.toggleStaffActive(
     req.user.shopId,

@@ -20,6 +20,7 @@ const authLimiter = rateLimit({
   message: { success: false, message: 'Too many authentication attempts. Try again shortly.' },
 });
 
+router.get('/branding', authController.branding);
 router.post('/login', authLimiter, validate(loginSchema), authController.login);
 router.post('/register', authLimiter, validate(registerSchema), authController.register);
 router.post('/refresh', authController.refresh);

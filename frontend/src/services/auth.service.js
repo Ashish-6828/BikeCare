@@ -1,6 +1,7 @@
 import { api } from './api';
 
 export const authService = {
+  branding: () => api.get('/auth/branding').then((r) => r.data.data),
   login: (payload) => api.post('/auth/login', payload).then((r) => r.data.data),
   register: (payload) => api.post('/auth/register', payload).then((r) => r.data.data),
   logout: () => api.post('/auth/logout').then((r) => r.data),

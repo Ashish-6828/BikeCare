@@ -60,7 +60,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
     !settings?.dashboardTitle || settings.dashboardTitle === 'MotoDesk Pro'
       ? 'MV OIL'
       : settings.dashboardTitle;
-  const logoSrc = shop?.logoUrl || settings?.shopLogoUrl || '/logo.svg';
+  const logoSrc = shop?.logoUrl || settings?.shopLogoUrl || '/mv-oil-logo.jpg';
 
   const renderNav = (isCollapsed = false) => (
     <div className="flex flex-col h-full">
@@ -76,11 +76,11 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
             src={logoSrc}
             alt="MV OIL Logo"
             className={cn(
-              'rounded-full aspect-square object-cover border border-[var(--accent-border)] shrink-0 bg-[var(--bg-elevated)]',
+              'rounded-full aspect-square object-cover border border-[var(--accent-border)] shrink-0 bg-black',
               isCollapsed ? 'h-8 w-8' : 'h-9 w-9'
             )}
             onError={(e) => {
-              e.currentTarget.src = '/logo.svg';
+              e.currentTarget.src = '/mv-oil-logo.jpg';
             }}
           />
           {!isCollapsed && (

@@ -27,7 +27,7 @@ const staffRegisterSchema = z.object({
 export default function Login() {
   const [mode, setMode] = useState('login');
   const [submitting, setSubmitting] = useState(false);
-  const { login, register: registerAccount } = useAuth();
+  const { login, register: registerAccount, branding } = useAuth();
   const navigate = useNavigate();
 
   const loginForm = useForm({
@@ -74,15 +74,27 @@ export default function Login() {
 
   return (
     <div className="space-y-6">
-      <div className="text-center space-y-2">
-        <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-          <img src="/logo.svg" alt="MV OIL" className="h-6 w-6 rounded-full" />
-          <span className="text-xs font-semibold tracking-wide text-[var(--text-primary)]">
-            MV OIL
+      <div className="text-center space-y-3">
+        <div className="flex justify-center">
+          <div className="p-1 rounded-2xl border border-[var(--accent-border)] bg-black shadow-lg">
+            <img
+              src={branding?.shopLogoUrl || '/mv-oil-logo.jpg'}
+              alt="MV OIL COMPANY"
+              className="h-20 w-auto max-w-[180px] rounded-xl object-contain"
+              onError={(e) => {
+                e.currentTarget.src = '/mv-oil-logo.jpg';
+              }}
+            />
+          </div>
+        </div>
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)]">
+          <span className="h-2 w-2 rounded-full bg-[var(--accent-color)]" />
+          <span className="text-xs font-bold tracking-wider uppercase text-[var(--text-primary)]">
+            MV OIL COMPANY
           </span>
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-          {mode === 'login' ? 'Sign in to your store' : 'Join store as Staff'}
+          {mode === 'login' ? 'Sign in to MV OIL COMPANY' : 'Join MV OIL COMPANY as Staff'}
         </h1>
         <p className="text-xs text-[var(--text-secondary)]">
           Wholesale Engine Oil Stock, Supply & Distribution Management

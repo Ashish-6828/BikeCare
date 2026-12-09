@@ -424,3 +424,26 @@ export async function regenerateShopInviteCode(shopId) {
   await shop.save();
   return shop.toJSON();
 }
+
+export async function getPublicBranding() {
+  const admins = await User.find({ role: 'ADMIN', isActive: true }).select('_id');
+  const adminIds = admins.map((a) => a._id);
+  const setting = adminIds.length
+    ? await Setting.findOne({ userId: { $in: adminIds } }).sort({ updatedAt: -1 })
+    : await Setting.findOne().sort({ updatedAt: -1 });
+  const shop = setting
+    ? await Shop.findById(setting.shopId).select('name logoUrl')
+    : await Shop.findOne().select('name logoUrl');
+
+  const rawTitle = setting?.dashboardTitle;
+  const dashboardTitle = !rawTitle || rawTitle === 'MotoDesk Pro' ? 'MV OIL' : rawTitle;
+
+  return {
+    themeMode: setting?.themeMode || 'dark',
+    accentColor: setting?.accentColor || '#f97316',
+    fontFamily: setting?.fontFamily || 'Inter',
+    dashboardTitle,
+    shopName: shop?.name || setting?.shopName || 'MV OIL COMPANY',
+    shopLogoUrl: shop?.logoUrl || setting?.shopLogoUrl || null,
+  };
+}
