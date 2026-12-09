@@ -8,6 +8,7 @@ import {
   ArrowUp,
   ArrowDown,
   UserPlus,
+  RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
@@ -54,7 +55,6 @@ export default function Settings() {
     shopPhone: '',
     shopEmail: '',
     shopAddress: '',
-    shopGstin: '',
     userName: '',
     userPhone: '',
     themeMode: 'dark',
@@ -63,7 +63,6 @@ export default function Settings() {
     sidebarCollapsed: false,
     currency: 'INR',
     language: 'en',
-    gstDefaultRate: 18,
     allowNegativeStock: false,
     notificationsEnabled: true,
     lowStockAlerts: true,
@@ -91,7 +90,6 @@ export default function Settings() {
         shopPhone: shop?.phone || '',
         shopEmail: shop?.email || '',
         shopAddress: shop?.address || '',
-        shopGstin: shop?.gstin || '',
         userName: user?.name || '',
         userPhone: user?.phone || '',
         themeMode: settings?.themeMode || 'dark',
@@ -100,7 +98,6 @@ export default function Settings() {
         sidebarCollapsed: Boolean(settings?.sidebarCollapsed),
         currency: settings?.currency || 'INR',
         language: settings?.language || 'en',
-        gstDefaultRate: Number(settings?.gstDefaultRate ?? 18),
         allowNegativeStock: Boolean(settings?.allowNegativeStock),
         notificationsEnabled: settings?.notificationsEnabled !== false,
         lowStockAlerts: settings?.lowStockAlerts !== false,
@@ -121,9 +118,8 @@ export default function Settings() {
     try {
       await updatePreferences({
         ...form,
-        gstDefaultRate: Number(form.gstDefaultRate),
       });
-      toast.success('Preferences saved to PostgreSQL');
+      toast.success('Preferences saved');
     } catch (err) {
       toast.error(getApiErrorMessage(err));
     } finally {
@@ -243,11 +239,11 @@ export default function Settings() {
                 />
               </div>
               <div>
-                <Label>GSTIN</Label>
+                <Label>Shop Email</Label>
                 <Input
                   disabled={user?.role !== 'ADMIN'}
-                  value={form.shopGstin}
-                  onChange={(e) => setForm({ ...form, shopGstin: e.target.value })}
+                  value={form.shopEmail}
+                  onChange={(e) => setForm({ ...form, shopEmail: e.target.value })}
                 />
               </div>
             </div>
@@ -367,27 +363,17 @@ export default function Settings() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <div>
-                <Label>Default GST Rate (%)</Label>
-                <Input
-                  type="number"
-                  value={form.gstDefaultRate}
-                  onChange={(e) => setForm({ ...form, gstDefaultRate: e.target.value })}
+            <div className="flex items-center pt-1">
+              <label className="flex items-center gap-2 text-xs cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.allowNegativeStock}
+                  onChange={(e) =>
+                    setForm({ ...form, allowNegativeStock: e.target.checked })
+                  }
                 />
-              </div>
-              <div className="flex items-end pb-1">
-                <label className="flex items-center gap-2 text-xs cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={form.allowNegativeStock}
-                    onChange={(e) =>
-                      setForm({ ...form, allowNegativeStock: e.target.checked })
-                    }
-                  />
-                  Allow Negative Stock Billing
-                </label>
-              </div>
+                Allow Negative Stock Billing
+              </label>
             </div>
           </CardContent>
         </Card>
@@ -548,23 +534,61 @@ export default function Settings() {
                 Store Team & Roles ({staffList.length})
               </CardTitle>
               {shop?.slug && (
-                <Badge tone="accent" className="font-mono">
-                  Shop Code: {shop.slug}
-                </Badge>
+                <div className="flex items-center gap-1.5">
+                  <Badge tone="accent" className="font-mono">
+                    Invite Code: {shop.slug}
+                  </Badge>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    title="Regenerate Invite Code (invalidates old link code)"
+                    onClick={async () => {
+                      const updated = await authService.regenerateShopCode();
+                      setShop(updated);
+                      toast.success('New Store Invite Code generated');
+                    }}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
               )}
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-1.5 max-h-36 overflow-y-auto">
+              <div className="space-y-1.5 max-h-40 overflow-y-auto">
                 {staffList.map((s) => (
                   <div
                     key={s.id}
-                    className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] text-xs"
+                    className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[var(--bg-elevated)] text-xs"
                   >
-                    <div>
+                    <div className="min-w-0 truncate">
                       <span className="font-medium">{s.name}</span>{' '}
                       <span className="text-[var(--text-muted)]">({s.email})</span>
                     </div>
-                    <Badge tone={s.role === 'ADMIN' ? 'accent' : 'neutral'}>{s.role}</Badge>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <Badge tone={s.role === 'ADMIN' ? 'accent' : 'neutral'}>{s.role}</Badge>
+                      {s.id !== user?.id && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={s.isActive ? 'danger' : 'secondary'}
+                          onClick={async () => {
+                            try {
+                              await authService.toggleStaff(s.id);
+                              toast.success(
+                                s.isActive ? `${s.name} blocked` : `${s.name} activated`
+                              );
+                              const list = await authService.listStaff();
+                              setStaffList(list);
+                            } catch (err) {
+                              toast.error(getApiErrorMessage(err));
+                            }
+                          }}
+                        >
+                          {s.isActive ? 'Block' : 'Unblock'}
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

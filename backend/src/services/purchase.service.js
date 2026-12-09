@@ -96,24 +96,21 @@ export async function createPurchase(shopId, userId, data) {
       if (!product) throw new AppError(`Product ${item.productId} not found`, 404);
 
       const lineBase = round2(item.orderedQty * item.purchasePrice);
-      const gstRate = item.gstRate ?? Number(product.gstRate);
-      const lineGst = round2((lineBase * gstRate) / 100);
-      const totalCost = round2(lineBase + lineGst);
+      const totalCost = round2(lineBase);
 
       subtotal += lineBase;
-      gstAmount += lineGst;
 
       preparedItems.push({
         productId: product._id,
         orderedQty: item.orderedQty,
         receivedQty: 0,
         purchasePrice: item.purchasePrice,
-        gstRate,
+        gstRate: 0,
         totalCost,
       });
     }
 
-    const totalAmount = round2(subtotal + gstAmount);
+    const totalAmount = round2(subtotal);
 
     const [purchase] = await Purchase.create(
       [
@@ -128,7 +125,7 @@ export async function createPurchase(shopId, userId, data) {
             : null,
           status: data.status || 'ORDERED',
           subtotal: round2(subtotal),
-          gstAmount: round2(gstAmount),
+          gstAmount: 0,
           totalAmount,
           notes: data.notes || null,
           items: preparedItems,
@@ -255,9 +252,8 @@ export async function receivePurchaseGoods(shopId, userId, purchaseId, { items, 
 
       await createNotificationIfNeeded({ shopId, product, session });
 
-      const itemUnitWithGst =
-        Number(poItem.purchasePrice) * (1 + Number(poItem.gstRate) / 100);
-      totalReceivedNowValue += round2(itemUnitWithGst * reqItem.receiveQty);
+      const itemUnitCost = Number(poItem.purchasePrice);
+      totalReceivedNowValue += round2(itemUnitCost * reqItem.receiveQty);
       totalUnitsReceivedNow += reqItem.receiveQty;
     }
 

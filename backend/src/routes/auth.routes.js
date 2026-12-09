@@ -31,7 +31,7 @@ router.post(
   validate(changePasswordSchema),
   authController.changePassword
 );
-router.get('/staff', authenticate, authController.listStaff);
+router.get('/staff', authenticate, authorize('ADMIN'), authController.listStaff);
 router.post(
   '/staff',
   authenticate,
@@ -39,5 +39,7 @@ router.post(
   validate(createStaffSchema),
   authController.createStaff
 );
+router.patch('/staff/:id/toggle', authenticate, authorize('ADMIN'), authController.toggleStaff);
+router.post('/shop/regenerate-code', authenticate, authorize('ADMIN'), authController.regenerateShopCode);
 
 export default router;

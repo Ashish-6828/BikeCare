@@ -38,6 +38,11 @@ function PublicRoute({ children }) {
   return isAuthenticated ? <Navigate to="/" replace /> : children;
 }
 
+function AdminRoute({ children }) {
+  const { user } = useAuth();
+  return user?.role === 'ADMIN' ? children : <Navigate to="/" replace />;
+}
+
 export function AppRoutes() {
   return (
     <Routes>
@@ -66,7 +71,14 @@ export function AppRoutes() {
         <Route path="/suppliers" element={<Suppliers />} />
         <Route path="/customers" element={<Customers />} />
         <Route path="/payments" element={<Payments />} />
-        <Route path="/reports" element={<Reports />} />
+        <Route
+          path="/reports"
+          element={
+            <AdminRoute>
+              <Reports />
+            </AdminRoute>
+          }
+        />
         <Route path="/ai-assistant" element={<AIAssistant />} />
         <Route path="/settings" element={<Settings />} />
       </Route>

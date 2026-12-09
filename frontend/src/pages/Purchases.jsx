@@ -394,7 +394,7 @@ export default function Purchases() {
                 key={idx}
                 className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] items-end"
               >
-                <div className="sm:col-span-5">
+                <div className="sm:col-span-6">
                   <Label>Oil / Product</Label>
                   <Select
                     required
@@ -423,7 +423,7 @@ export default function Purchases() {
                     }}
                   />
                 </div>
-                <div className="sm:col-span-2">
+                <div className="sm:col-span-3">
                   <Label>Rate (₹)</Label>
                   <Input
                     type="number"
@@ -433,19 +433,6 @@ export default function Purchases() {
                     onChange={(e) => {
                       const updated = [...poForm.items];
                       updated[idx].purchasePrice = e.target.value;
-                      setPoForm({ ...poForm, items: updated });
-                    }}
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <Label>GST %</Label>
-                  <Input
-                    type="number"
-                    step="0.01"
-                    value={item.gstRate}
-                    onChange={(e) => {
-                      const updated = [...poForm.items];
-                      updated[idx].gstRate = e.target.value;
                       setPoForm({ ...poForm, items: updated });
                     }}
                   />

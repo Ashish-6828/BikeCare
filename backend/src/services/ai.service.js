@@ -175,8 +175,7 @@ async function toolGetMonthlyProfitLoss(shopId) {
 
   return {
     month: now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }),
-    grossRevenueInclGst: round2(grossRevenue),
-    netRevenueExclGst: round2(netRevenueExGst),
+    grossRevenue: round2(netRevenueExGst),
     costOfGoodsSold: round2(cogs),
     grossProfit,
     operatingExpenses: round2(totalExpenses),
@@ -357,7 +356,7 @@ async function smartFallbackResponse(shopId, message) {
   if (q.includes('profit') || q.includes('month') || q.includes('munafa') || q.includes('loss') || q.includes('expense')) {
     const pl = await toolGetMonthlyProfitLoss(shopId);
     return {
-      answer: `**Monthly Profit & Loss (${pl.month}):**\n• Gross Supply Revenue (incl. GST): **${formatINR(pl.grossRevenueInclGst)}**\n• Net Revenue (excl. GST): **${formatINR(pl.netRevenueExclGst)}**\n• Cost of Goods Sold: **${formatINR(pl.costOfGoodsSold)}**\n• Operating Expenses: **${formatINR(pl.operatingExpenses)}**\n• **Net Profit: ${formatINR(pl.netProfit)}**`,
+      answer: `**Monthly Profit & Loss (${pl.month}):**\n• Total Supply Revenue: **${formatINR(pl.grossRevenue)}**\n• Cost of Goods Sold: **${formatINR(pl.costOfGoodsSold)}**\n• Gross Profit: **${formatINR(pl.grossProfit)}**\n• Operating Expenses: **${formatINR(pl.operatingExpenses)}**\n• **Net Profit: ${formatINR(pl.netProfit)}**`,
       dataUsed: ['get_monthly_profit_loss'],
       mode: 'smart-db',
     };

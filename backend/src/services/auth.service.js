@@ -92,6 +92,16 @@ export async function registerShopAndAdmin(data) {
   const role = data.role === 'STAFF' ? 'STAFF' : 'ADMIN';
   const passwordHash = await bcrypt.hash(data.password, 10);
 
+  if (role === 'ADMIN') {
+    const existingShopCount = await Shop.countDocuments();
+    if (existingShopCount > 0) {
+      throw new AppError(
+        'Public Admin registration is disabled. Ask an existing Admin to add you from Settings, or register as Staff using the Shop Invite Code.',
+        403
+      );
+    }
+  }
+
   if (role === 'STAFF') {
     const code = (data.shopCode || '').trim().toLowerCase();
     const targetShop = await Shop.findOne({
@@ -380,4 +390,32 @@ export async function createShopStaff(shopId, data) {
     delete obj.refreshTokenHash;
     return obj;
   });
+}
+
+export async function toggleStaffActive(shopId, actorUserId, targetUserId) {
+  if (String(actorUserId) === String(targetUserId)) {
+    throw new AppError('You cannot deactivate your own Admin account', 400);
+  }
+  const target = await User.findOne({ _id: targetUserId, shopId });
+  if (!target) throw new AppError('Team member not found', 404);
+
+  target.isActive = !target.isActive;
+  if (!target.isActive) {
+    target.refreshTokenHash = null;
+  }
+  await target.save();
+
+  const obj = target.toJSON();
+  delete obj.passwordHash;
+  delete obj.refreshTokenHash;
+  return obj;
+}
+
+export async function regenerateShopInviteCode(shopId) {
+  const shop = await Shop.findById(shopId);
+  if (!shop) throw new AppError('Shop not found', 404);
+  const baseSlug = slugify(shop.name) || 'motodesk';
+  shop.slug = `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`;
+  await shop.save();
+  return shop.toJSON();
 }

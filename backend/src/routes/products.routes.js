@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate } from '../middleware/auth.middleware.js';
+import { authenticate, authorize } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validation.middleware.js';
 import { uploadImage } from '../config/cloudinary.js';
 import { productSchema, updateProductSchema } from '../validators/inventory.validator.js';
@@ -22,6 +22,6 @@ router.put(
   validate(updateProductSchema),
   inventoryController.updateProduct
 );
-router.delete('/:id', inventoryController.deleteProduct);
+router.delete('/:id', authorize('ADMIN'), inventoryController.deleteProduct);
 
 export default router;

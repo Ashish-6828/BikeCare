@@ -146,14 +146,11 @@ export async function createInvoice(shopId, userId, data) {
       }
 
       const unitPrice = reqItem.unitPrice ?? Number(product.sellingPrice);
-      const gstRate = data.gstRate ?? reqItem.gstRate ?? Number(product.gstRate);
       const lineDiscount = round2(reqItem.discount || 0);
       const lineBase = Math.max(0, round2(unitPrice * reqItem.quantity - lineDiscount));
-      const lineGst = round2((lineBase * gstRate) / 100);
-      const totalPrice = round2(lineBase + lineGst);
+      const totalPrice = round2(lineBase);
 
       subtotal += lineBase;
-      totalGst += lineGst;
 
       const previousQty = product.availableQty;
       const newQty = previousQty - reqItem.quantity;
@@ -173,7 +170,7 @@ export async function createInvoice(shopId, userId, data) {
             newQty,
             unitCost: product.purchasePrice,
             referenceType: 'INVOICE',
-            notes: `Sold on ${invoiceNumber}`,
+            notes: `Supplied on ${invoiceNumber}`,
           },
         ],
         sessionOpts(session)
@@ -188,15 +185,15 @@ export async function createInvoice(shopId, userId, data) {
         quantity: reqItem.quantity,
         unitPrice,
         purchasePrice: product.purchasePrice,
-        gstRate,
-        gstAmount: lineGst,
+        gstRate: 0,
+        gstAmount: 0,
         discount: lineDiscount,
         totalPrice,
       });
     }
 
     const discountAmount = round2(data.discountAmount || 0);
-    const totalAmount = Math.max(0, round2(subtotal + totalGst - discountAmount));
+    const totalAmount = Math.max(0, round2(subtotal - discountAmount));
     const paidAmount = Math.min(round2(data.paidAmount || 0), totalAmount);
     const pendingAmount = round2(Math.max(0, totalAmount - paidAmount));
 
@@ -218,8 +215,8 @@ export async function createInvoice(shopId, userId, data) {
           dueDate: data.dueDate ? new Date(data.dueDate) : null,
           subtotal: round2(subtotal),
           discountAmount,
-          gstRate: data.gstRate ?? Number(setting?.gstDefaultRate ?? 18),
-          gstAmount: round2(totalGst),
+          gstRate: 0,
+          gstAmount: 0,
           totalAmount,
           paidAmount,
           pendingAmount,

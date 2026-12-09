@@ -41,7 +41,6 @@ export default function Sales() {
   const [productSearch, setProductSearch] = useState('');
   const [cart, setCart] = useState([]);
   const [customerId, setCustomerId] = useState('');
-  const [gstRate, setGstRate] = useState(Number(settings?.gstDefaultRate ?? 18));
   const [discountAmount, setDiscountAmount] = useState(0);
   const [paidAmount, setPaidAmount] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('UPI');
@@ -109,14 +108,12 @@ export default function Sales() {
 
   const totals = useMemo(() => {
     const subtotal = cart.reduce((s, item) => s + item.unitPrice * item.quantity, 0);
-    const gstAmount = (subtotal * Number(gstRate || 0)) / 100;
-    const grandTotal = Math.max(0, subtotal + gstAmount - Number(discountAmount || 0));
+    const grandTotal = Math.max(0, subtotal - Number(discountAmount || 0));
     return {
       subtotal: Math.round(subtotal * 100) / 100,
-      gstAmount: Math.round(gstAmount * 100) / 100,
       grandTotal: Math.round(grandTotal * 100) / 100,
     };
-  }, [cart, gstRate, discountAmount]);
+  }, [cart, discountAmount]);
 
   const handleCreateInvoice = async (e) => {
     e.preventDefault();
@@ -135,7 +132,7 @@ export default function Sales() {
       const inv = await businessService.createInvoice({
         customerId: customerId || null,
         discountAmount: Number(discountAmount || 0),
-        gstRate: Number(gstRate),
+        gstRate: 0,
         paidAmount: finalPaid,
         paymentMethod,
         items: cart.map((c) => ({
@@ -192,7 +189,6 @@ export default function Sales() {
               setCustomerId('');
               setDiscountAmount(0);
               setPaidAmount('');
-              setGstRate(Number(settings?.gstDefaultRate ?? 18));
               setCreateOpen(true);
             }}
           >
@@ -426,15 +422,6 @@ export default function Sales() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>GST Rate (%)</Label>
-                <Input
-                  type="number"
-                  step="0.01"
-                  value={gstRate}
-                  onChange={(e) => setGstRate(e.target.value)}
-                />
-              </div>
-              <div>
                 <Label>Discount (₹)</Label>
                 <Input
                   type="number"
@@ -455,7 +442,7 @@ export default function Sales() {
                   onChange={(e) => setPaidAmount(e.target.value)}
                 />
               </div>
-              <div>
+              <div className="col-span-2">
                 <Label>Payment Method</Label>
                 <Select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
                   <option value="UPI">UPI</option>
@@ -470,10 +457,6 @@ export default function Sales() {
               <div className="flex justify-between">
                 <span className="text-[var(--text-secondary)]">Subtotal</span>
                 <span className="tabular-nums">{formatINR(totals.subtotal, true)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[var(--text-secondary)]">GST ({gstRate}%)</span>
-                <span className="tabular-nums">{formatINR(totals.gstAmount, true)}</span>
               </div>
               <div className="flex justify-between font-bold text-sm pt-1.5 border-t border-[var(--border-subtle)]">
                 <span>Grand Total</span>
@@ -524,9 +507,9 @@ export default function Sales() {
               </div>
 
               <div>
-                <p className="text-[var(--text-muted)]">Billed To:</p>
+                <p className="text-[var(--text-muted)]">Supplied To:</p>
                 <p className="font-semibold text-sm">
-                  {previewInvoice.customer?.name || 'Walk-in Customer'}
+                  {previewInvoice.customer?.name || 'Direct Buyer'}
                 </p>
                 {previewInvoice.customer?.phone && <p>{previewInvoice.customer.phone}</p>}
               </div>
@@ -537,7 +520,6 @@ export default function Sales() {
                     <Th>Item</Th>
                     <Th className="text-right">Qty</Th>
                     <Th className="text-right">Rate</Th>
-                    <Th className="text-right">GST</Th>
                     <Th className="text-right">Total</Th>
                   </tr>
                 </thead>
@@ -549,9 +531,6 @@ export default function Sales() {
                       <Td className="text-right tabular-nums text-xs">
                         {formatINR(it.unitPrice)}
                       </Td>
-                      <Td className="text-right tabular-nums text-xs">
-                        {formatINR(it.gstAmount, true)}
-                      </Td>
                       <Td className="text-right tabular-nums text-xs font-semibold">
                         {formatINR(it.totalPrice, true)}
                       </Td>
@@ -562,7 +541,6 @@ export default function Sales() {
 
               <div className="space-y-1 text-right pt-2 border-t border-[var(--border-subtle)]">
                 <p>Subtotal: {formatINR(previewInvoice.subtotal, true)}</p>
-                <p>GST: {formatINR(previewInvoice.gstAmount, true)}</p>
                 <p>Discount: {formatINR(previewInvoice.discountAmount, true)}</p>
                 <p className="text-sm font-bold text-[var(--accent-color)]">
                   Total: {formatINR(previewInvoice.totalAmount, true)}

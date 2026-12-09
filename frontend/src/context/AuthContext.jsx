@@ -165,7 +165,9 @@ export function AuthProvider({ children }) {
       // Ignore network logout error
     }
     setAccessToken(null);
+    localStorage.removeItem('motodesk_access_token');
     localStorage.removeItem('motodesk_refresh_token');
+    sessionStorage.clear();
     setUser(null);
     setShop(null);
     setSettings(null);

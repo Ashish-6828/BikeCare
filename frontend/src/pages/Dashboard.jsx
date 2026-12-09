@@ -205,7 +205,7 @@ export default function Dashboard() {
           <StatCard
             label="Monthly Oil Supply"
             value={formatINR(kpis.monthlyRevenue)}
-            subvalue={`Net excl. GST: ${formatINR(kpis.monthlyNetRevenue)}`}
+            subvalue="Total supply billed this month"
             icon={IndianRupee}
             onClick={() => navigate('/reports')}
           />

@@ -302,7 +302,7 @@ export async function getDashboardData(shopId) {
       totalInventoryRetailValue: round2(totalInventoryRetailValue),
       todaySales: round2(todaySales),
       todaySupplyInvoices,
-      monthlyRevenue: round2(monthlyRevenue + monthlyGst),
+      monthlyRevenue: round2(monthlyRevenue),
       monthlyNetRevenue: round2(monthlyRevenue),
       totalProfit: round2(totalProfit),
       grossProfit: round2(grossProfit),

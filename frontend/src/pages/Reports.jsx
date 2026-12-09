@@ -124,16 +124,11 @@ export default function Reports() {
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             <StatCard
-              label="Gross Revenue (incl. GST)"
+              label="Total Supply Revenue"
               value={formatINR(report.summary.grossRevenue)}
-              subvalue={`GST Collected: ${formatINR(report.summary.totalGstCollected)}`}
+              subvalue={`Discounts: ${formatINR(report.summary.totalDiscounts)}`}
               icon={BarChart3}
               tone="info"
-            />
-            <StatCard
-              label="Net Revenue (excl. GST)"
-              value={formatINR(report.summary.netRevenueExclGst)}
-              subvalue={`Discounts: ${formatINR(report.summary.totalDiscounts)}`}
             />
             <StatCard
               label="Cost of Goods Sold (COGS)"
@@ -142,11 +137,14 @@ export default function Reports() {
               tone="warning"
             />
             <StatCard
+              label="Operating Expenses"
+              value={formatINR(report.summary.operatingExpenses)}
+              subvalue="Godown rent, freight & utilities"
+            />
+            <StatCard
               label="Actual Net Profit"
               value={formatINR(report.summary.netProfit)}
-              subvalue={`Margin: ${report.summary.profitMarginPct}% (after ${formatINR(
-                report.summary.operatingExpenses
-              )} expenses)`}
+              subvalue={`Margin: ${report.summary.profitMarginPct}%`}
               tone={report.summary.netProfit >= 0 ? 'success' : 'danger'}
             />
           </div>
@@ -157,14 +155,10 @@ export default function Reports() {
             </CardHeader>
             <CardContent className="space-y-2.5 text-sm">
               {[
-                ['Counter Parts & Oil Sales (incl. GST)', report.summary.partsGrossBilled],
-                ['Bike Service & Labour Bills (incl. GST)', report.summary.serviceGrossBilled],
-                ['Total Gross Billed Revenue', report.summary.grossRevenue, true],
-                ['Less: GST Collected (Payable to Govt)', -report.summary.totalGstCollected],
-                ['Net Sales Revenue (excl. GST & Discounts)', report.summary.netRevenueExclGst, true],
-                ['Less: Purchase Cost of Sold Parts (COGS)', -report.summary.costOfGoodsSold],
+                ['Total Oil & Parts Supply Revenue', report.summary.grossRevenue, true],
+                ['Less: Purchase Cost of Supplied Stock (COGS)', -report.summary.costOfGoodsSold],
                 ['Gross Trading Profit', report.summary.grossProfit, true],
-                ['Less: Workshop Operating Expenses', -report.summary.operatingExpenses],
+                ['Less: Operating Expenses', -report.summary.operatingExpenses],
                 ['Actual Net Profit', report.summary.netProfit, true, true],
               ].map(([label, val, bold, highlight], idx) => (
                 <div

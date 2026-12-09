@@ -8,4 +8,6 @@ export const authService = {
   changePassword: (payload) => api.post('/auth/change-password', payload).then((r) => r.data),
   listStaff: () => api.get('/auth/staff').then((r) => r.data.data),
   createStaff: (payload) => api.post('/auth/staff', payload).then((r) => r.data.data),
+  toggleStaff: (id) => api.patch(`/auth/staff/${id}/toggle`).then((r) => r.data.data),
+  regenerateShopCode: () => api.post('/auth/shop/regenerate-code').then((r) => r.data.data),
 };

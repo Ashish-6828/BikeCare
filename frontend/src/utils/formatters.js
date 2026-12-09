@@ -69,21 +69,16 @@ export function generateInvoicePdf(invoice, shop) {
   doc.setFontSize(9);
   doc.setTextColor(71, 85, 105);
   if (shop?.address) doc.text(shop.address, 14, 24);
-  const contactLine = [
-    shop?.phone ? `Ph: ${shop.phone}` : '',
-    shop?.gstin ? `GSTIN: ${shop.gstin}` : '',
-  ]
-    .filter(Boolean)
-    .join('  |  ');
+  const contactLine = shop?.phone ? `Ph: ${shop.phone}` : '';
   if (contactLine) doc.text(contactLine, 14, 29);
 
   doc.setFontSize(14);
   doc.setTextColor(249, 115, 22);
-  doc.text('TAX INVOICE', 196, 18, { align: 'right' });
+  doc.text('SUPPLY BILL', 196, 18, { align: 'right' });
 
   doc.setFontSize(10);
   doc.setTextColor(15, 23, 42);
-  doc.text(`Invoice #: ${invoice.invoiceNumber}`, 196, 25, { align: 'right' });
+  doc.text(`Bill #: ${invoice.invoiceNumber}`, 196, 25, { align: 'right' });
   doc.text(`Date: ${formatDate(invoice.invoiceDate)}`, 196, 30, { align: 'right' });
   doc.text(`Status: ${invoice.paymentStatus}`, 196, 35, { align: 'right' });
 
@@ -92,9 +87,9 @@ export function generateInvoicePdf(invoice, shop) {
 
   doc.setFontSize(10);
   doc.setTextColor(15, 23, 42);
-  doc.text('Billed To:', 14, 46);
+  doc.text('Supplied To:', 14, 46);
   doc.setFontSize(11);
-  doc.text(invoice.customer?.name || 'Walk-in Customer', 14, 52);
+  doc.text(invoice.customer?.name || 'Direct Buyer', 14, 52);
   doc.setFontSize(9);
   doc.setTextColor(71, 85, 105);
   if (invoice.customer?.phone) doc.text(`Phone: ${invoice.customer.phone}`, 14, 57);
@@ -105,14 +100,12 @@ export function generateInvoicePdf(invoice, shop) {
     `${item.productName} (${item.sku})`,
     item.quantity,
     `Rs. ${Number(item.unitPrice).toFixed(2)}`,
-    `${Number(item.gstRate)}%`,
-    `Rs. ${Number(item.gstAmount).toFixed(2)}`,
     `Rs. ${Number(item.totalPrice).toFixed(2)}`,
   ]);
 
   autoTable(doc, {
     startY: 68,
-    head: [['#', 'Item / Part Description', 'Qty', 'Rate', 'GST%', 'GST Amt', 'Total']],
+    head: [['#', 'Oil / Product Description', 'Qty', 'Rate', 'Total']],
     body: tableRows,
     theme: 'grid',
     headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontSize: 9 },
@@ -123,16 +116,13 @@ export function generateInvoicePdf(invoice, shop) {
   doc.setFontSize(10);
   doc.setTextColor(15, 23, 42);
   doc.text(`Subtotal: Rs. ${Number(invoice.subtotal).toFixed(2)}`, 196, finalY, { align: 'right' });
-  doc.text(`GST Total: Rs. ${Number(invoice.gstAmount).toFixed(2)}`, 196, finalY + 6, {
-    align: 'right',
-  });
-  doc.text(`Discount: Rs. ${Number(invoice.discountAmount).toFixed(2)}`, 196, finalY + 12, {
+  doc.text(`Discount: Rs. ${Number(invoice.discountAmount).toFixed(2)}`, 196, finalY + 6, {
     align: 'right',
   });
 
   doc.setFontSize(12);
   doc.setTextColor(249, 115, 22);
-  doc.text(`Grand Total: Rs. ${Number(invoice.totalAmount).toFixed(2)}`, 196, finalY + 20, {
+  doc.text(`Grand Total: Rs. ${Number(invoice.totalAmount).toFixed(2)}`, 196, finalY + 14, {
     align: 'right',
   });
 
@@ -143,12 +133,12 @@ export function generateInvoicePdf(invoice, shop) {
       invoice.pendingAmount
     ).toFixed(2)}`,
     196,
-    finalY + 27,
+    finalY + 21,
     { align: 'right' }
   );
 
   doc.setFontSize(8.5);
-  doc.text('Thank you for your business! Ride Safe.', 14, finalY + 34);
+  doc.text('Thank you for your business!', 14, finalY + 28);
 
   doc.save(`${invoice.invoiceNumber}.pdf`);
 }

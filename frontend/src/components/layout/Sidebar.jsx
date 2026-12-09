@@ -47,14 +47,15 @@ export const navSections = [
   {
     label: 'Reports & System',
     items: [
-      { to: '/reports', label: 'Reports & P&L', icon: BarChart3 },
+      { to: '/reports', label: 'Reports & P&L', icon: BarChart3, adminOnly: true },
       { to: '/settings', label: 'Settings', icon: Settings },
     ],
   },
 ];
 
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
-  const { shop, settings } = useAuth();
+  const { user, shop, settings } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
   const title = settings?.dashboardTitle || 'MotoDesk Pro';
   const logoSrc = shop?.logoUrl || settings?.shopLogoUrl || '/logo.svg';
 
@@ -127,7 +128,9 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
               </p>
             )}
             <div className="space-y-0.5">
-              {section.items.map((item) => {
+              {section.items
+                .filter((item) => !item.adminOnly || isAdmin)
+                .map((item) => {
                 const Icon = item.icon;
                 return (
                   <NavLink

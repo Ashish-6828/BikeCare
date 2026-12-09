@@ -88,3 +88,17 @@ export const createStaff = asyncHandler(async (req, res) => {
   const member = await authService.createShopStaff(req.user.shopId, req.body);
   res.status(201).json({ success: true, data: member });
 });
+
+export const toggleStaff = asyncHandler(async (req, res) => {
+  const member = await authService.toggleStaffActive(
+    req.user.shopId,
+    req.user.id,
+    req.params.id
+  );
+  res.json({ success: true, data: member });
+});
+
+export const regenerateShopCode = asyncHandler(async (req, res) => {
+  const shop = await authService.regenerateShopInviteCode(req.user.shopId);
+  res.json({ success: true, data: shop });
+});

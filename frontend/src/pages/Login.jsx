@@ -16,32 +16,13 @@ const loginSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
-const registerSchema = z
-  .object({
-    role: z.enum(['ADMIN', 'STAFF']).default('ADMIN'),
-    shopName: z.string().optional(),
-    shopCode: z.string().optional(),
-    name: z.string().min(2, 'Full name is required'),
-    email: z.string().email('Enter a valid email address'),
-    password: z.string().min(6, 'Password must be at least 6 characters'),
-    phone: z.string().optional(),
-  })
-  .superRefine((data, ctx) => {
-    if (data.role === 'ADMIN' && (!data.shopName || data.shopName.trim().length < 2)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['shopName'],
-        message: 'Workshop / Shop name is required',
-      });
-    }
-    if (data.role === 'STAFF' && (!data.shopCode || data.shopCode.trim().length < 2)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['shopCode'],
-        message: 'Shop Code or Shop Email is required to join as Staff',
-      });
-    }
-  });
+const staffRegisterSchema = z.object({
+  shopCode: z.string().min(2, 'Shop Invite Code is required'),
+  name: z.string().min(2, 'Full name is required'),
+  email: z.string().email('Enter a valid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+  phone: z.string().optional(),
+});
 
 export default function Login() {
   const [mode, setMode] = useState('login');
@@ -55,10 +36,8 @@ export default function Login() {
   });
 
   const regForm = useForm({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(staffRegisterSchema),
     defaultValues: {
-      role: 'ADMIN',
-      shopName: '',
       shopCode: '',
       name: '',
       email: '',
@@ -66,8 +45,6 @@ export default function Login() {
       phone: '',
     },
   });
-
-  const selectedRole = regForm.watch('role');
 
   const handleLogin = async (values) => {
     setSubmitting(true);
@@ -85,12 +62,8 @@ export default function Login() {
   const handleRegister = async (values) => {
     setSubmitting(true);
     try {
-      await registerAccount(values);
-      toast.success(
-        values.role === 'STAFF'
-          ? 'Joined workshop as Staff!'
-          : 'Shop workspace & Admin account created!'
-      );
+      await registerAccount({ ...values, role: 'STAFF' });
+      toast.success('Staff account created!');
       navigate('/');
     } catch (err) {
       toast.error(getApiErrorMessage(err, 'Registration failed'));
@@ -109,7 +82,7 @@ export default function Login() {
           </span>
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-          {mode === 'login' ? 'Sign in to your workshop' : 'Create your account'}
+          {mode === 'login' ? 'Sign in to your store' : 'Join store as Staff'}
         </h1>
         <p className="text-xs text-[var(--text-secondary)]">
           Wholesale Engine Oil Stock, Supply & Distribution Management
@@ -139,16 +112,21 @@ export default function Login() {
                   : 'text-[var(--text-secondary)]'
               }`}
             >
-              Register
+              Staff Register
             </button>
           </div>
 
           {mode === 'login' ? (
-            <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-4">
+            <form
+              onSubmit={loginForm.handleSubmit(handleLogin)}
+              autoComplete="off"
+              className="space-y-4"
+            >
               <div>
                 <Label>Email Address</Label>
                 <Input
                   type="email"
+                  autoComplete="off"
                   placeholder="Enter your email"
                   {...loginForm.register('email')}
                 />
@@ -162,6 +140,7 @@ export default function Login() {
                 <Label>Password</Label>
                 <Input
                   type="password"
+                  autoComplete="new-password"
                   placeholder="••••••••"
                   {...loginForm.register('password')}
                 />
@@ -177,79 +156,35 @@ export default function Login() {
               </Button>
             </form>
           ) : (
-            <form onSubmit={regForm.handleSubmit(handleRegister)} className="space-y-3.5">
-              {/* Role selector */}
-              <div>
-                <Label>Select Account Role</Label>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => regForm.setValue('role', 'ADMIN', { shouldValidate: true })}
-                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                      selectedRole === 'ADMIN'
-                        ? 'border-[var(--accent-color)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5 text-xs font-semibold">
-                      <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-color)]" />
-                      Admin (Owner)
-                    </div>
-                    <p className="text-[10px] text-[var(--text-muted)] mt-0.5">
-                      Create new workshop
-                    </p>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => regForm.setValue('role', 'STAFF', { shouldValidate: true })}
-                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                      selectedRole === 'STAFF'
-                        ? 'border-[var(--accent-color)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5 text-xs font-semibold">
-                      <UserCog className="h-3.5 w-3.5 text-[var(--accent-color)]" />
-                      Staff / Manager
-                    </div>
-                    <p className="text-[10px] text-[var(--text-muted)] mt-0.5">
-                      Join existing workshop
-                    </p>
-                  </button>
-                </div>
+            <form
+              onSubmit={regForm.handleSubmit(handleRegister)}
+              autoComplete="off"
+              className="space-y-3.5"
+            >
+              <div className="p-2.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[11px] text-[var(--text-primary)] flex items-start gap-2">
+                <ShieldCheck className="h-4 w-4 text-[var(--accent-color)] shrink-0 mt-0.5" />
+                <span>
+                  Public registration creates a <strong>Staff</strong> account only. New Admin
+                  accounts can only be added by an existing Admin inside <strong>Settings</strong>.
+                </span>
               </div>
 
-              {selectedRole === 'ADMIN' ? (
-                <div>
-                  <Label>Workshop / Shop Name *</Label>
-                  <Input
-                    placeholder="e.g. Balaji Hero Spares & Service"
-                    {...regForm.register('shopName')}
-                  />
-                  {regForm.formState.errors.shopName && (
-                    <p className="text-xs text-red-400 mt-1">
-                      {regForm.formState.errors.shopName.message}
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <div>
-                  <Label>Workshop Code (Slug) or Shop Email *</Label>
-                  <Input
-                    placeholder="Ask your Admin (e.g. shree-ganesh-motocare)"
-                    {...regForm.register('shopCode')}
-                  />
-                  {regForm.formState.errors.shopCode && (
-                    <p className="text-xs text-red-400 mt-1">
-                      {regForm.formState.errors.shopCode.message}
-                    </p>
-                  )}
-                </div>
-              )}
+              <div>
+                <Label>Store Invite Code (from your Admin) *</Label>
+                <Input
+                  placeholder="Enter Store Invite Code"
+                  {...regForm.register('shopCode')}
+                />
+                {regForm.formState.errors.shopCode && (
+                  <p className="text-xs text-red-400 mt-1">
+                    {regForm.formState.errors.shopCode.message}
+                  </p>
+                )}
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <Label>{selectedRole === 'ADMIN' ? 'Owner Name *' : 'Staff Name *'}</Label>
+                  <Label>Staff Name *</Label>
                   <Input placeholder="Full name" {...regForm.register('name')} />
                   {regForm.formState.errors.name && (
                     <p className="text-xs text-red-400 mt-1">
@@ -264,7 +199,12 @@ export default function Login() {
               </div>
               <div>
                 <Label>Email Address *</Label>
-                <Input type="email" placeholder="you@workshop.in" {...regForm.register('email')} />
+                <Input
+                  type="email"
+                  autoComplete="off"
+                  placeholder="staff@store.in"
+                  {...regForm.register('email')}
+                />
                 {regForm.formState.errors.email && (
                   <p className="text-xs text-red-400 mt-1">
                     {regForm.formState.errors.email.message}
@@ -275,6 +215,7 @@ export default function Login() {
                 <Label>Password *</Label>
                 <Input
                   type="password"
+                  autoComplete="new-password"
                   placeholder="Min 6 characters"
                   {...regForm.register('password')}
                 />
@@ -285,11 +226,8 @@ export default function Login() {
                 )}
               </div>
               <Button type="submit" className="w-full" size="lg" disabled={submitting}>
-                {submitting
-                  ? 'Creating Account...'
-                  : selectedRole === 'STAFF'
-                  ? 'Register as Staff'
-                  : 'Create Shop & Admin Account'}
+                <UserCog className="h-4 w-4" />
+                {submitting ? 'Creating Account...' : 'Register as Staff'}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </form>
@@ -299,7 +237,7 @@ export default function Login() {
 
       <p className="text-center text-[11px] text-[var(--text-muted)] flex items-center justify-center gap-1.5">
         <Wrench className="h-3 w-3" />
-        Role-based workshop access (Admin & Staff)
+        Protected Admin & Staff Role Access
       </p>
     </div>
   );

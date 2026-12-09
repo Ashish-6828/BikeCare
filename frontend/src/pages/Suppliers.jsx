@@ -176,7 +176,7 @@ export default function Suppliers() {
                     >
                       <p className="font-semibold text-[var(--text-primary)]">{s.name}</p>
                       <p className="text-[11px] text-[var(--text-muted)]">
-                        {s.gstin ? `GSTIN: ${s.gstin}` : s.address || '—'}
+                        {s.address || s.email || '—'}
                       </p>
                     </button>
                   </Td>
@@ -298,19 +298,12 @@ export default function Suppliers() {
               />
             </div>
             <div>
-              <Label>GSTIN</Label>
+              <Label>Address</Label>
               <Input
-                value={form.gstin}
-                onChange={(e) => setForm({ ...form, gstin: e.target.value })}
+                value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
               />
             </div>
-          </div>
-          <div>
-            <Label>Address</Label>
-            <Input
-              value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
-            />
           </div>
           <div>
             <Label>Notes</Label>
@@ -393,7 +386,7 @@ export default function Suppliers() {
         open={Boolean(profile)}
         onClose={() => setProfile(null)}
         title={profile?.name || 'Supplier Ledger'}
-        subtitle={profile ? `${profile.phone} • GSTIN: ${profile.gstin || 'N/A'}` : ''}
+        subtitle={profile ? `${profile.phone} • ${profile.address || 'No address'}` : ''}
         width="max-w-2xl"
       >
         {profile && (

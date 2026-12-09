@@ -54,11 +54,6 @@ export function Topbar({ onOpenMobileMenu }) {
           <span className="font-medium text-[var(--text-primary)] truncate max-w-[240px]">
             {shop?.name || 'MotoDesk Pro'}
           </span>
-          {shop?.gstin && (
-            <span className="hidden md:inline text-[var(--text-muted)]">
-              • GSTIN {shop.gstin}
-            </span>
-          )}
         </div>
       </div>
 

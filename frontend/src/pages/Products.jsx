@@ -210,7 +210,6 @@ export default function Products() {
                 <Th>Category</Th>
                 <Th>Supplier</Th>
                 <Th className="text-right">Cost / Sell</Th>
-                <Th className="text-right">GST</Th>
                 <Th className="text-right">Actions</Th>
               </tr>
             </thead>
@@ -255,7 +254,6 @@ export default function Products() {
                       {formatINR(p.sellingPrice)}
                     </span>
                   </Td>
-                  <Td className="text-right tabular-nums text-xs">{Number(p.gstRate)}%</Td>
                   <Td className="text-right">
                     <div className="flex justify-end gap-1">
                       <Button size="icon" variant="ghost" onClick={() => openEdit(p)}>
@@ -372,15 +370,6 @@ export default function Products() {
                 required
                 value={form.sellingPrice}
                 onChange={(e) => setForm({ ...form, sellingPrice: e.target.value })}
-              />
-            </div>
-            <div>
-              <Label>GST Rate (%)</Label>
-              <Input
-                type="number"
-                step="0.01"
-                value={form.gstRate}
-                onChange={(e) => setForm({ ...form, gstRate: e.target.value })}
               />
             </div>
             <div>
