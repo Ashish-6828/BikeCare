@@ -74,6 +74,15 @@ app.use('/api', apiLimiter);
 // Serve uploaded images when Cloudinary is not configured
 app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
 
+app.get('/', (_req, res) => {
+  res.json({
+    success: true,
+    service: 'MotoDesk Pro API',
+    status: 'ok',
+    health: '/api/health',
+  });
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({
     success: true,
